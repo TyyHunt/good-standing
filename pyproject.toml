@@ -1,0 +1,31 @@
+[project]
+name = "good-standing"
+version = "0.1.0"
+description = "Tracks the licenses and certifications a clinic's staff must keep current, and emails a reminder before one lapses."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "celery>=5.7.0",
+    "django==6.1.3",
+    "django-allauth[headless,mfa]==65.22.0",
+    "django-ninja==1.8.0",
+    "django-structlog>=11.0.0",
+    "django-vite>=3.2.0",
+    "gunicorn>=27.0.1",
+    "psycopg[binary,pool]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "redis>=8.1.0",
+    "whitenoise>=6.12.0",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs[compatible-mypy]==6.1.2",
+    "factory-boy>=3.3.3",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.6",
+]
