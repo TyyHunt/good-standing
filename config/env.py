@@ -1,0 +1,17 @@
+from pydantic import PostgresDsn
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Env(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    secret_key: str
+    allowed_hosts: list[str] = []
+    debug: bool = False
+    database_url: PostgresDsn
+    secure_ssl_redirect: bool = True
+    session_cookie_secure: bool = True
+    csrf_cookie_secure: bool = True
+
+
+env = Env()
