@@ -27,3 +27,17 @@ Measured on GitHub's `ubuntu-24.04` runner, run 45349426372.
 |---|---|---|---|
 | `image-smoke` wall time | 103 s | The job's last step | 2026-11-24 |
 | Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-11-24 |
+
+## Page timings, local image
+
+A default Lighthouse 13.6.0 run against `http://localhost:8000/`, served by the image under `compose.yaml`. The defaults are a mobile form factor with simulated throttling: 150 ms round trip, 1,638.4 Kbps throughput and a 4x CPU slowdown. These are local image numbers, not field data from a host. They are checked at each release, not in CI.
+
+| Metric | Budget | Local image | Date |
+|---|---|---|---|
+| Largest Contentful Paint | 2.5 s | 0.8 s | 2026-11-24 |
+| Cumulative Layout Shift | 0.1 | 0 | 2026-11-24 |
+| Total Blocking Time | 200 ms | 0 ms | 2026-11-24 |
+
+Category scores on the same run: performance 100, accessibility 100, best practices 100, SEO 91. The SEO miss is `robots.txt`, which waits for a host.
+
+To repeat it: `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build -d --wait`, then `npx lighthouse@13.6.0 http://localhost:8000/ --chrome-flags="--headless=new"`.
