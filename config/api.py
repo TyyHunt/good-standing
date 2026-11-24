@@ -10,7 +10,7 @@ api = NinjaAPI(title="Good Standing", version="1.0.0", urls_namespace="api")
 DatabaseStatus = Literal["ok", "unavailable"]
 
 
-class MetaOut(Schema):
+class Meta(Schema):
     commit: str
     database: DatabaseStatus
 
@@ -26,11 +26,11 @@ def database_status() -> DatabaseStatus:
 
 @api.get(
     "/meta",
-    response={200: MetaOut, 503: MetaOut},
+    response={200: Meta, 503: Meta},
     operation_id="meta_read",
     tags=["meta"],
 )
-def meta_read(request: HttpRequest) -> Status[MetaOut]:
+def meta_read(request: HttpRequest) -> Status[Meta]:
     database = database_status()
     status = 200 if database == "ok" else 503
-    return Status(status, MetaOut(commit=settings.COMMIT_SHA, database=database))
+    return Status(status, Meta(commit=settings.COMMIT_SHA, database=database))
