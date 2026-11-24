@@ -31,4 +31,4 @@ USER app
 ARG COMMIT_SHA=unknown
 ENV COMMIT_SHA=$COMMIT_SHA
 EXPOSE 8000
-CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
+CMD ["gunicorn", "config.wsgi_app", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-"]
