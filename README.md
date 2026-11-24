@@ -3,3 +3,79 @@
 Good Standing tracks the licenses and certifications a clinic's staff must keep current, and emails a reminder before one lapses.
 
 Not hosted yet.
+
+[![ci](https://github.com/TyyHunt/good-standing/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/TyyHunt/good-standing/actions/workflows/ci.yml)
+
+## Run it
+
+You need git and Docker with Compose v2.
+
+```sh
+git clone https://github.com/TyyHunt/good-standing.git
+cd good-standing
+COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
+```
+
+Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered.
+
+## What is proven, and where
+
+| Claim | Proven by | CI job |
+|---|---|---|
+| The built image serves the commit it was built from, and the page loads with no console errors under its content security policy | [frontend/e2e/meta.spec.ts](frontend/e2e/meta.spec.ts) | `image-smoke` |
+| `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
+| Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
+| Accounts use the custom user model from the first migration | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
+| The typed client matches the server's schema, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
+| Entry JavaScript stays at or under 200 kB gzip and CSS at or under 30 kB | [frontend/scripts/check-bundle.ts](frontend/scripts/check-bundle.ts) | `frontend` |
+
+Measured numbers are in [BASELINE.md](BASELINE.md), and every pinned version is in [docs/VERSIONS.md](docs/VERSIONS.md).
+
+## What no host leaves unproven
+
+Nothing runs on a public host yet. Until one does, TLS as a browser sees it, whether mail reaches an inbox, and timings over a real network are not proven here. The page timings in `BASELINE.md` come from the local image.
+
+## Develop
+
+Postgres runs in compose. Django and Vite run on your machine with Python 3.14 through [uv](https://docs.astral.sh/uv/) and Node 26.
+
+```sh
+cp .env.example .env
+docker compose up -d db
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver
+```
+
+In a second terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:8000. Vite serves the scripts with hot reload.
+
+Checks, as CI runs them:
+
+```sh
+uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+make check-contract
+cd frontend && npx biome ci . && npx tsc -b && npx vitest run && npm run build && npm run bundle
+```
+
+After an API change, run `make client` and commit the regenerated `schema.json` and `frontend/src/api/gen`.
+
+## If it does not start
+
+- **Port 8000 or 5432 is in use.** Stop the other process. For the database, set `POSTGRES_PORT` in `.env` and change the port in `DATABASE_URL` to match.
+- **A stale database volume.** `docker compose down -v` deletes the volume and its data, and the next start migrates a fresh database.
+- **`init` failed.** `web` waits for it and does not start. `docker compose logs init` shows the migration error.
+
+## Decisions
+
+- [0001. Same-origin SPA with a generated client](docs/adr/0001-same-origin-spa-with-generated-client.md)
+- [0002. Custom user model from the first migration](docs/adr/0002-custom-user-model.md)
+- [0003. No host yet: the image is the release](docs/adr/0003-no-host-yet-the-image-is-the-release.md)
