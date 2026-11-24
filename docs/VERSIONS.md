@@ -38,3 +38,34 @@ Every version below is the one in a committed lockfile, checked on the date give
 ## Database settings
 
 `DATABASE_URL` is parsed with pydantic's `PostgresDsn`. Its user and password come back percent-encoded, so `config/settings.py` decodes them with `urllib.parse.unquote`. Checked with `postgres://app:p%40ss%3Aw0rd@db.example.com/prod`, which yields the password `p@ss:w0rd`.
+
+## Front end, from `frontend/package-lock.json`
+
+`frontend/.npmrc` saves exact versions. npm 11 holds back install scripts until a package is approved, and none is: esbuild's postinstall is skipped and Vite and Orval run without it.
+
+| Tool or package | Version | Checked | Notes |
+|---|---|---|---|
+| Node.js | 26.13.1 | 2026-11-24 | With npm 11.20.0. CI pins the same version. |
+| TypeScript | 7.0.2 | 2026-11-24 | `tsc -b` passes with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`, the generated client included. |
+| React and React DOM | 19.3.1 | 2026-11-24 | |
+| @tanstack/react-query | 5.108.4 | 2026-11-24 | |
+| Vite | 8.3.8 | 2026-11-24 | With `@vitejs/plugin-react` 6.3.0. `build.rolldownOptions.input` names the entry, and the manifest is written to `dist/manifest.json`. |
+| Orval | 8.49.0 | 2026-11-24 | React Query hooks over `fetch`, through the mutator in `src/api/fetcher.ts`. |
+| Tailwind CSS | 4.3.5 | 2026-11-24 | Through `@tailwindcss/vite` 4.3.5. |
+| Biome | 2.6.8 | 2026-11-24 | Formats and lints everything except the generated client. |
+| Vitest | 5.1.1 | 2026-11-24 | Reads `vite.config.ts`. Runs `src/**/*.test.ts(x)` only. |
+| Playwright | 1.65.1 | 2026-11-24 | Chromium. Tests live in `frontend/e2e`. |
+
+TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biome, Vitest, Vite and Orval run on the same sources without errors. Node runs `scripts/check-bundle.ts` directly by stripping its types.
+
+## The contract
+
+- `make schema` writes `schema.json` from Django Ninja. `make client` regenerates `frontend/src/api/gen` from it. `make check-contract` runs both and fails on any difference from the committed files, untracked ones included.
+- Orval's fetch client expects the mutator to resolve to `{ data, status, headers }`, and types `data` per documented status. The mutator returns every JSON response this way without throwing, so a documented error such as the 503 from `/api/meta` reaches the page typed. A network failure or a body that is not JSON rejects, and React Query reports it as an error.
+- Orval writes a JSDoc summary for each operation and an inline comment in its query-key helper. The generated files are committed as Orval writes them and are never edited by hand.
+
+## Pages and the content security policy
+
+- django-vite 3.2.0 passes extra tag arguments through as attributes, so `spa.html` puts the request's CSP nonce on every script tag.
+- In development, Vite's client injects style tags. It reads the nonce from `<meta property="csp-nonce">`, which `spa.html` renders.
+- Checked in Chromium with no console errors: `DEBUG=false` serving the built assets through WhiteNoise, and `DEBUG=true` with the Vite dev server.

@@ -5,3 +5,4 @@ SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 STATIC_ROOT = None
+DJANGO_VITE = {"default": {**DJANGO_VITE["default"], "dev_mode": True}}
