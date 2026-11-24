@@ -53,9 +53,6 @@ jobs:
       - name: Types
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run mypy
-      - name: Deploy checks
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Migrations
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: uv run python manage.py makemigrations --check --dry-run
@@ -113,6 +110,14 @@ jobs:
       - name: Bundle budget
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: npm run bundle
+      - name: Deploy checks
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: .
+        env:
+          ALLOWED_HOSTS: '["good-standing.example"]'
+        run: |
+          export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
+          uv run python manage.py check --deploy --fail-level WARNING
       - name: Audit
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm audit --omit=dev
