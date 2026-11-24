@@ -1,0 +1,15 @@
+{% load django_vite %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta property="csp-nonce" nonce="{{ csp_nonce }}">
+    <title>Good Standing</title>
+    {% vite_hmr_client nonce=csp_nonce %}
+    {% vite_react_refresh nonce=csp_nonce %}
+    {% vite_asset "src/main.tsx" nonce=csp_nonce %}
+  </head>
+  <body class="bg-white">
+    <div id="root"></div>
+  </body>
+</html>
