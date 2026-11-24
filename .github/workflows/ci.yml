@@ -1,0 +1,69 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18.7
+        env:
+          POSTGRES_DB: good_standing
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d good_standing"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/good_standing
+      ALLOWED_HOSTS: '["good-standing.example"]'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - name: Generate a throwaway secret key
+        run: echo "SECRET_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')" >> "$GITHUB_ENV"
+      - name: Install
+        id: install
+        run: uv sync --locked
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff check .
+      - name: Format
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff format --check .
+      - name: Types
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run mypy
+      - name: Deploy checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run python manage.py check --deploy --fail-level WARNING
+      - name: Migrations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run pytest
+      - name: Audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          uv export --frozen --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --disable-pip --progress-spinner off
