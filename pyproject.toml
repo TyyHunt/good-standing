@@ -32,4 +32,36 @@ dev = [
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings_test"
-addopts = "--reuse-db"
+addopts = "--reuse-db --cov=apps --cov=config --cov-report=term-missing"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+omit = ["*/migrations/*", "*/tests/*"]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+ignore = ["E501"]
+exclude = ["**/migrations/**"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105"]
+"config/settings_test.py" = ["F403", "F405"]
+
+[tool.mypy]
+strict = true
+files = ["apps", "config", "tests", "manage.py"]
+plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["factory", "factory.*"]
+implicit_reexport = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "apps.*.tests.*"]
+disallow_untyped_calls = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings_test"
