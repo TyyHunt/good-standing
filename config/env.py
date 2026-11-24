@@ -12,6 +12,7 @@ class Env(BaseSettings):
     secure_ssl_redirect: bool = True
     session_cookie_secure: bool = True
     csrf_cookie_secure: bool = True
+    commit_sha: str = "unknown"
 
 
 env = Env()

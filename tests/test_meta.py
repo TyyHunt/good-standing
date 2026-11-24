@@ -5,9 +5,7 @@ from pytest_django import Settings
 
 
 @pytest.mark.django_db
-def test_meta_reports_commit_and_database(
-    client: Client, settings: Settings
-) -> None:
+def test_meta_reports_commit_and_database(client: Client, settings: Settings) -> None:
     settings.COMMIT_SHA = "3f2c1ab"
 
     response = client.get("/api/meta")
