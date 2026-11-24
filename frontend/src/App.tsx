@@ -47,7 +47,7 @@ function ServerStatus() {
         {commit}
       </dd>
       <dt className="font-medium">Database</dt>
-      <dd>{database == "ok" ? "Connected" : "Unavailable"}</dd>
+      <dd>{database === "ok" ? "Connected" : "Unavailable"}</dd>
     </dl>
   );
 }

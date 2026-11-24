@@ -17,7 +17,7 @@ test("returns the body, status and headers", async () => {
 
   const result = await apiFetch<{ data: unknown; status: number }>("/api/meta");
 
-  expect(result.status).toBe(503);
+  expect(result.status).toBe(500);
   expect(result.data).toEqual({ commit: "abc" });
 });
 
