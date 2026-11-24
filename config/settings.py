@@ -10,6 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env.secret_key
 DEBUG = env.debug
 ALLOWED_HOSTS = env.allowed_hosts
+COMMIT_SHA = env.commit_sha
 
 SECURE_SSL_REDIRECT = env.secure_ssl_redirect
 SESSION_COOKIE_SECURE = env.session_cookie_secure
@@ -25,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "ninja",
     "apps.users",
 ]
 
