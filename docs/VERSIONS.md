@@ -69,3 +69,28 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - django-vite 3.2.0 passes extra tag arguments through as attributes, so `spa.html` puts the request's CSP nonce on every script tag.
 - In development, Vite's client injects style tags. It reads the nonce from `<meta property="csp-nonce">`, which `spa.html` renders.
 - Checked in Chromium with no console errors: `DEBUG=false` serving the built assets through WhiteNoise, and `DEBUG=true` with the Vite dev server.
+
+## Images and CI actions
+
+| Item | Version | Checked | Notes |
+|---|---|---|---|
+| Python base image | `python:3.14.10-slim-trixie` | 2026-11-24 | |
+| Node build stage | `node:26.13.1-slim` | 2026-11-24 | Used only to build `frontend/dist`. |
+| uv image | `ghcr.io/astral-sh/uv:0.13.9` | 2026-11-24 | Copies the `uv` binary into the Python stage. |
+| actions/checkout | v7.0.1 | 2026-11-24 | Pinned to `3d3c42e5aac5ba805825da76410c181273ba90b1`. |
+| astral-sh/setup-uv | v10.4.0 | 2026-11-24 | Pinned to `1db35dd8eee11c5894872e0b383ae6c406cf738d`. |
+| actions/setup-node | v7.1.0 | 2026-11-24 | Pinned to `949feb2413d6458794dcd2491c4babbbce0c15c1`. |
+| actions/upload-artifact | v7.0.2 | 2026-11-24 | Pinned to `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. |
+| Lighthouse | 13.6.0 | 2026-11-24 | Run with `npx` for `BASELINE.md`. Not a dependency. |
+
+## Compose
+
+- `init` runs `migrate` once and exits. `web` depends on it with `condition: service_completed_successfully`, so it never starts before migrations finish or after they fail.
+- `docker compose up --wait` accepts the exited `init`: it returns 0 once `db` and `web` are healthy and `init` has exited 0. Checked with Compose 5.8.0.
+- For day-to-day work, `docker compose up -d db` starts only Postgres, beside `runserver` and `npm run dev`. `POSTGRES_PORT` moves its host port when 5432 is taken.
+
+## GitHub
+
+- The repository is private on GitHub Free. Branch protection on a private repository returns HTTP 403, "Upgrade to GitHub Pro or make this repository public". The rule waits for the repository to go public: require `python`, `frontend` and `image-smoke`, require branches to be up to date, apply to admins, and allow no force pushes or deletions.
+- The API reports no `security_and_analysis` settings for the private repository, so push protection is checked again when it goes public.
+- CI runs on GitHub-hosted `ubuntu-24.04` runners.
