@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import unquote
 
 from config.env import env
 
@@ -53,10 +54,17 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
+db = env.database_url.hosts()[0]
+
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": (env.database_url.path or "").lstrip("/"),
+        "USER": unquote(db["username"] or ""),
+        "PASSWORD": unquote(db["password"] or ""),
+        "HOST": db["host"] or "",
+        "PORT": db["port"] or 5432,
+        "OPTIONS": {"pool": True},
     }
 }
 
