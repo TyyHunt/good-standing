@@ -18,3 +18,12 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 | Cold build | 53 s | `docker compose build --no-cache web` | 2026-11-24 |
 | Image size | 136 MB | `docker image inspect good-standing:local` | 2026-11-24 |
 | Stack start to healthy | 7 s | `docker compose up -d --wait` with the database already running | 2026-11-24 |
+
+## CI
+
+Measured on GitHub's `ubuntu-24.04` runner, run 45349426372.
+
+| Measure | Value | How | Date |
+|---|---|---|---|
+| `image-smoke` wall time | 103 s | The job's last step | 2026-11-24 |
+| Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-11-24 |
