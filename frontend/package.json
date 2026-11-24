@@ -10,7 +10,8 @@
     "build": "vite build",
     "typecheck": "tsc -b",
     "lint": "biome ci .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "generate": "orval --config orval.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.4",

@@ -1,0 +1,69 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Good Standing",
+    "version": "1.0.0",
+    "description": ""
+  },
+  "paths": {
+    "/api/meta": {
+      "get": {
+        "operationId": "meta_read",
+        "summary": "Meta Read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "meta"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "MetaOut": {
+        "properties": {
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
+          "database": {
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Database",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commit",
+          "database"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      }
+    }
+  },
+  "servers": []
+}
