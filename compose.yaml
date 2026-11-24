@@ -1,3 +1,18 @@
+x-app: &app
+  build:
+    context: .
+    args:
+      COMMIT_SHA: ${COMMIT_SHA:-unknown}
+  image: good-standing:local
+  environment:
+    SECRET_KEY: compose-local-only-not-for-production
+    DATABASE_URL: postgres://postgres:postgres@db:5432/good_standing
+    ALLOWED_HOSTS: '["localhost","127.0.0.1"]'
+    DEBUG: "false"
+    SECURE_SSL_REDIRECT: "false"
+    SESSION_COOKIE_SECURE: "false"
+    CSRF_COOKIE_SECURE: "false"
+
 services:
   db:
     image: postgres:18.7
@@ -14,6 +29,31 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
+
+  init:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    ports:
+      - "8000:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://localhost:8000/api/meta", timeout=2)
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
 
 volumes:
   db-data:
