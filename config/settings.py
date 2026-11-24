@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_vite",
     "ninja",
     "apps.users",
 ]
@@ -49,7 +50,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -64,7 +65,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-SECURE_CSP = {
+SECURE_CSP: dict[str, list[str]] = {
     "default-src": [CSP.SELF],
     "script-src": [CSP.SELF, CSP.NONCE],
     "style-src": [CSP.SELF, CSP.NONCE],
@@ -104,14 +105,31 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
+VITE_DEV_SERVER = "http://localhost:5173"
+
 STATIC_URL = "/static/"
 STATIC_ROOT: Path | None = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [FRONTEND_DIST] if FRONTEND_DIST.is_dir() else []
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
 }
+
+DJANGO_VITE = {
+    "default": {
+        "dev_mode": DEBUG,
+        "manifest_path": FRONTEND_DIST / "manifest.json",
+    }
+}
+
+if DEBUG:
+    SECURE_CSP["script-src"].append(VITE_DEV_SERVER)
+    SECURE_CSP["style-src"].append(VITE_DEV_SERVER)
+    SECURE_CSP["img-src"].append(VITE_DEV_SERVER)
+    SECURE_CSP["connect-src"] += [VITE_DEV_SERVER, "ws://localhost:5173"]
 
 MAILERS = {
     "default": {
