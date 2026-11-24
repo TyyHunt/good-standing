@@ -39,6 +39,7 @@ function ServerStatus() {
   }
 
   const { commit, database } = meta.data.data;
+  const connected: boolean = database;
 
   return (
     <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
@@ -47,7 +48,7 @@ function ServerStatus() {
         {commit}
       </dd>
       <dt className="font-medium">Database</dt>
-      <dd>{database === "ok" ? "Connected" : "Unavailable"}</dd>
+      <dd>{connected ? "Connected" : "Unavailable"}</dd>
     </dl>
   );
 }
