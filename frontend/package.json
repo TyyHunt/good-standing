@@ -11,6 +11,7 @@
     "typecheck": "tsc -b",
     "lint": "biome ci .",
     "test": "vitest run",
+    "bundle": "node scripts/check-bundle.ts",
     "generate": "orval --config orval.config.ts"
   },
   "dependencies": {
