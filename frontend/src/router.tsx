@@ -13,6 +13,7 @@ import type { CredentialStatus } from "./api/gen/model/credentialStatus.ts";
 import { isCredentialStatus } from "./components/Credentials.tsx";
 import { AddStaff } from "./pages/AddStaff.tsx";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
+import { AddCredential, EditCredential, RenewCredential } from "./pages/CredentialForms.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
@@ -138,6 +139,24 @@ const addStaffRoute = createRoute({
   component: AddStaff,
 });
 
+const addCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/new",
+  component: AddCredential,
+});
+
+const editCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/$credentialId/edit",
+  component: EditCredential,
+});
+
+const renewCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/$credentialId/renew",
+  component: RenewCredential,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   loginRoute,
@@ -149,7 +168,13 @@ const routeTree = rootRoute.addChildren([
   authenticatedRoute.addChildren([
     dashboardRoute,
     onboardingRoute,
-    clinicRoute.addChildren([staffRoute, addStaffRoute]),
+    clinicRoute.addChildren([
+      staffRoute,
+      addStaffRoute,
+      addCredentialRoute,
+      editCredentialRoute,
+      renewCredentialRoute,
+    ]),
   ]),
 ]);
 
