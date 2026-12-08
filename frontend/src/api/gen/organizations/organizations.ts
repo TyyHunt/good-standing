@@ -10,6 +10,7 @@ import type {
 
 import type {
   ErrorOut,
+  ErrorsOut,
   OrganizationIn,
   OrganizationOut
 } from '../model';
@@ -51,10 +52,20 @@ export type organizationCreateResponse401 = {
   status: 401
 }
 
+export type organizationCreateResponse403 = {
+  data: ErrorOut
+  status: 403
+}
+
+export type organizationCreateResponse422 = {
+  data: ErrorsOut
+  status: 422
+}
+
 export type organizationCreateResponseSuccess = (organizationCreateResponse201) & {
   headers: Headers;
 };
-export type organizationCreateResponseError = (organizationCreateResponse401) & {
+export type organizationCreateResponseError = (organizationCreateResponse401 | organizationCreateResponse403 | organizationCreateResponse422) & {
   headers: Headers;
 };
 
@@ -88,7 +99,7 @@ export const organizationCreate = async (organizationIn: OrganizationIn, options
 
 export const getOrganizationCreateMutationKey = () => ['organizationCreate'] as const;
 
-export const getOrganizationCreateMutationOptions = <TError = ErrorOut,
+export const getOrganizationCreateMutationOptions = <TError = ErrorOut | ErrorsOut,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationCreate>>, TError,OrganizationCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof organizationCreate>>, TError,OrganizationCreateMutationVariables, TContext> => {
 
@@ -117,11 +128,11 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type OrganizationCreateMutationResult = NonNullable<Awaited<ReturnType<typeof organizationCreate>>>
     export type OrganizationCreateMutationBody = OrganizationIn
-    export type OrganizationCreateMutationError = ErrorOut
+    export type OrganizationCreateMutationError = ErrorOut | ErrorsOut
     export type OrganizationCreateMutationVariables = {data: OrganizationIn}
 
     /** @summary Organization Create Endpoint */
-export const useOrganizationCreate = <TError = ErrorOut,
+export const useOrganizationCreate = <TError = ErrorOut | ErrorsOut,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof organizationCreate>>, TError,OrganizationCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof organizationCreate>>,
