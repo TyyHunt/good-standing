@@ -19,6 +19,15 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 | Image size | 138 MB | `docker image inspect good-standing:local` | 2026-12-08 |
 | Stack start to healthy | 7 s | `docker compose up -d --wait` with the database already running | 2026-11-24 |
 
+## Data, local
+
+Measured on the same Mac with `uv run` against the compose database, timed with `time -p`, including Python's start.
+
+| Measure | Value | How | Date |
+|---|---|---|---|
+| `seed_demo --staff 250`, first run | 4.9 s | Writes 250 staff members and 1,000 credentials | 2026-12-08 |
+| `seed_demo --staff 250`, second run | 3.4 s | Finds every row and adds none | 2026-12-08 |
+
 ## CI
 
 Measured on GitHub's `ubuntu-24.04` runner, run 48112777238, with the sign-up journey in the smoke tests.
