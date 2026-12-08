@@ -27,6 +27,7 @@ Measured on the same Mac with `uv run` against the compose database, timed with 
 |---|---|---|---|
 | `seed_demo --staff 250`, first run | 4.9 s | Writes 250 staff members and 1,000 credentials | 2026-12-08 |
 | `seed_demo --staff 250`, second run | 3.4 s | Finds every row and adds none | 2026-12-08 |
+| `GET /api/organizations/{id}/credentials` at 1,000 credentials | 15 ms | Median of 7 requests through Django's test client inside the local image, with production settings and the demo clinic seeded with `--staff 250`; network time not included | 2026-12-08 |
 
 ## CI
 
