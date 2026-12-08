@@ -1,9 +1,12 @@
 from typing import Literal
 
 from django.conf import settings
+from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied
+from django.core.exceptions import ValidationError as ModelValidationError
 from django.db import DatabaseError, connection
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from ninja import NinjaAPI, Schema, Status
+from ninja.errors import ValidationError as InputValidationError
 from ninja.security import django_auth
 
 from apps.compliance.api import router as staff_router
@@ -78,3 +81,39 @@ def me_read(request: HttpRequest) -> MeOut:
 
 api.add_router("/organizations", organizations_router)
 api.add_router("/organizations", staff_router)
+
+
+@api.exception_handler(ModelValidationError)
+def model_validation_error(
+    request: HttpRequest, exc: ModelValidationError
+) -> HttpResponse:
+    errors = [
+        {
+            "param": None if field == NON_FIELD_ERRORS else field,
+            "code": error.code or "invalid",
+            "message": next(iter(error)),
+        }
+        for field, field_errors in exc.update_error_dict({}).items()
+        for error in field_errors
+    ]
+    return api.create_response(request, {"errors": errors}, status=422)
+
+
+@api.exception_handler(InputValidationError)
+def input_validation_error(
+    request: HttpRequest, exc: InputValidationError
+) -> HttpResponse:
+    errors = [
+        {
+            "param": str(error["loc"][-1]) if error.get("loc") else None,
+            "code": str(error.get("type", "invalid")),
+            "message": str(error.get("msg", "")),
+        }
+        for error in exc.errors
+    ]
+    return api.create_response(request, {"errors": errors}, status=422)
+
+
+@api.exception_handler(PermissionDenied)
+def permission_denied(request: HttpRequest, exc: PermissionDenied) -> HttpResponse:
+    return api.create_response(request, {"detail": str(exc)}, status=403)
