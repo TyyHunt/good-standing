@@ -49,6 +49,8 @@ test("a second renewal of one credential says it was already renewed", async ({
 });
 
 test("an admin adds, edits and renews a credential by keyboard", async ({ page, request }) => {
+  const tag = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const [added, edited, renewed] = [`A-${tag}`, `B-${tag}`, `C-${tag}`];
   await signInToDemoClinic(page, request, "credential-journey");
   await page.getByRole("link", { name: "Add a credential" }).focus();
   await page.keyboard.press("Enter");
@@ -56,41 +58,43 @@ test("an admin adds, edits and renews a credential by keyboard", async ({ page, 
   await expectNoAxeViolations(page);
 
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Back to the dashboard" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Staff member")).toBeFocused();
   await page.keyboard.type("Avery Ashford");
   await page.keyboard.press("Tab");
   await page.keyboard.type("Basic Life");
   await page.keyboard.press("Tab");
-  await page.keyboard.type("NEW-1");
+  await page.keyboard.type(added);
   await typeInto(page, "Issued on", "01012026");
   await typeInto(page, "Expires on", "01012028");
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL("/dashboard");
-  await expect(page.getByRole("cell", { name: "NEW-1" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: added, exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Edit NEW-1" }).focus();
+  await page.getByRole("link", { name: `Edit ${added}` }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Edit a credential" })).toBeFocused();
-  await expect(page.getByLabel("Identifier")).toHaveValue("NEW-1");
+  await expect(page.getByLabel("Identifier")).toHaveValue(added);
   await expectNoAxeViolations(page);
-  await typeInto(page, "Identifier", "NEW-2");
+  await typeInto(page, "Identifier", edited);
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL("/dashboard");
-  await expect(page.getByRole("cell", { name: "NEW-2" })).toBeVisible();
+  await expect(page.getByRole("cell", { name: edited, exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Renew NEW-2" }).focus();
+  await page.getByRole("link", { name: `Renew ${edited}` }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Renew a credential" })).toBeFocused();
-  await typeInto(page, "Identifier", "NEW-3");
+  await typeInto(page, "Identifier", renewed);
   await typeInto(page, "Issued on", "01012028");
   await typeInto(page, "Expires on", "01012030");
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL("/dashboard");
-  await expect(page.getByRole("cell", { name: "NEW-3" })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "NEW-2" })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: renewed, exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: edited, exact: true })).toHaveCount(0);
 });
 
 test("an expiry before issue shows the server's message beside the field", async ({
