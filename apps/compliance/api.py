@@ -10,6 +10,7 @@ from apps.compliance.selectors import (
     CredentialList,
     CredentialStatus,
     credential_list,
+    credential_type_list,
     staff_list,
 )
 from apps.compliance.services import (
@@ -43,6 +44,7 @@ class StaffMemberIn(Schema):
     "/{organization_id}/staff",
     response={
         201: StaffMemberOut,
+        400: ErrorOut,
         401: ErrorOut,
         403: ErrorOut,
         404: ErrorOut,
@@ -65,7 +67,7 @@ def staff_create_endpoint(
 
 @router.get(
     "/{organization_id}/staff",
-    response={200: list[StaffMemberOut], 401: ErrorOut, 404: ErrorOut},
+    response={200: list[StaffMemberOut], 401: ErrorOut, 404: ErrorOut, 422: ErrorsOut},
     operation_id="staff_list",
 )
 def staff_list_endpoint(
@@ -121,7 +123,7 @@ class CredentialIn(Schema):
 
 
 class CredentialChangeIn(Schema):
-    identifier: Text = ""
+    identifier: Text
     issued_on: dt.date
     expires_on: dt.date
 
@@ -133,7 +135,13 @@ class CredentialSavedOut(Schema):
     expires_on: dt.date
 
 
-WRITE_ERRORS = {401: ErrorOut, 403: ErrorOut, 404: ErrorOut, 422: ErrorsOut}
+WRITE_ERRORS = {
+    400: ErrorOut,
+    401: ErrorOut,
+    403: ErrorOut,
+    404: ErrorOut,
+    422: ErrorsOut,
+}
 
 
 @router.post(
@@ -208,4 +216,4 @@ class CredentialTypeOut(Schema):
     operation_id="credential_type_list",
 )
 def credential_type_list_endpoint(request: HttpRequest) -> QuerySet[CredentialType]:
-    return CredentialType.objects.order_by("name")
+    return credential_type_list()
