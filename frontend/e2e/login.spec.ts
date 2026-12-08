@@ -105,3 +105,27 @@ test("an unverified email is told to verify first", async ({ page, request }) =>
     "Verify your email address first, using the link we emailed you.",
   );
 });
+
+test("an unreachable server keeps the form and says so", async ({ page }) => {
+  await page.goto("/account/login");
+  await page.route("**/_allauth/**", (route) => route.abort());
+
+  await logIn(page, "ana@example.com");
+
+  await expect(page.getByRole("alert")).toHaveText("Could not reach the server. Try again.");
+  await expect(page.getByLabel("Email")).toHaveValue("ana@example.com");
+});
+
+test("a failed logout says so and stays signed in", async ({ page, request }) => {
+  const email = uniqueEmail("failed-logout");
+  await verifiedAccount(request, email);
+  await page.goto("/account/login");
+  await logIn(page, email);
+  await expect(page).toHaveURL("/dashboard");
+  await page.route("**/_allauth/browser/v1/auth/session", (route) => route.abort());
+
+  await page.getByRole("button", { name: "Log out" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText("Could not reach the server. Try again.");
+  await expect(page).toHaveURL("/dashboard");
+});
