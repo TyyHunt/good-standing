@@ -1,8 +1,12 @@
 
+export * from './credentialChangeIn';
+export * from './credentialIn';
 export * from './credentialListOut';
 export * from './credentialListParams';
 export * from './credentialOut';
+export * from './credentialSavedOut';
 export * from './credentialStatus';
+export * from './credentialTypeOut';
 export * from './errorItemOut';
 export * from './errorOut';
 export * from './errorsOut';
