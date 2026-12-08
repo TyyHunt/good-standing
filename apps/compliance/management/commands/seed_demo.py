@@ -1,13 +1,14 @@
 import datetime as dt
 from typing import Any
 
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
-from django.core.management.base import BaseCommand, CommandParser
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 from django.utils import timezone
 
 from apps.compliance.models import Credential, CredentialType, StaffMember
-from apps.orgs.models import Organization
+from apps.orgs.models import Membership, Organization
 
 DEMO_CLINIC = "Demo clinic"
 FIRST_NAMES = (
@@ -54,6 +55,17 @@ class Command(BaseCommand):
         types = list(CredentialType.objects.order_by("name"))
         today = timezone.localdate()
         clinic, _ = Organization.objects.get_or_create(name=DEMO_CLINIC, is_demo=True)
+        if options["admin_email"]:
+            user = (
+                get_user_model()
+                .objects.filter(email__iexact=options["admin_email"])
+                .first()
+            )
+            if user is None:
+                raise CommandError(f"No user has the email {options['admin_email']}.")
+            Membership.objects.update_or_create(
+                user=user, organization=clinic, defaults={"role": Membership.Role.ADMIN}
+            )
 
         for number in range(options["staff"]):
             first = FIRST_NAMES[number % len(FIRST_NAMES)]
