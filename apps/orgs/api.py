@@ -7,7 +7,7 @@ from pydantic import StringConstraints
 from apps.orgs.models import Membership
 from apps.orgs.services import organization_create
 from config.auth import signed_in_user
-from config.schemas import ErrorOut
+from config.schemas import ErrorOut, ErrorsOut
 
 router = Router(tags=["organizations"])
 
@@ -29,7 +29,7 @@ class OrganizationOut(Schema):
 
 @router.post(
     "",
-    response={201: OrganizationOut, 401: ErrorOut},
+    response={201: OrganizationOut, 401: ErrorOut, 403: ErrorOut, 422: ErrorsOut},
     operation_id="organization_create",
 )
 def organization_create_endpoint(

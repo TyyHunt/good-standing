@@ -1,4 +1,5 @@
 export * from './accounts/accounts';
+export * from './credential-types/credential-types';
 export * from './credentials/credentials';
 export * from './meta/meta';
 export * from './organizations/organizations';

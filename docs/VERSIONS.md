@@ -125,3 +125,11 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - TanStack Router's `Link` writes `aria-current="page"` itself when active, and by default matches search params partially, so a link with `search={{}}` is active on every filtered view. The filter links set `activeOptions={{ exact: true }}`.
 - With `placeholderData: keepPreviousData`, TanStack Query keeps the previous rows while a new filter loads and reports `isPlaceholderData`; the dashboard shows "Loading ... credentials" in that window so old rows never sit under a new label.
 - Chromium makes a scroll container keyboard-focusable on its own; Safari does not, and Biome's `noNoninteractiveTabindex` refuses `tabIndex={0}` on a non-interactive element. The credential table fits 390 pixels instead: the identifier column hides below Tailwind's `sm` breakpoint and cells wrap.
+
+## Writes and typed errors
+
+- Ninja's `@api.exception_handler` turns Django's `ValidationError` from `full_clean()` and Ninja's own input `ValidationError` into one 422 body, `{"errors": [{"param", "code", "message"}]}`, the shape allauth already uses, and Django's `PermissionDenied` into a 403 `{"detail"}`. Each endpoint declares those statuses, so Orval types them.
+- `full_clean()` validates each foreign key with a query. `audit_record` passes the clinic and actor it was given and excludes those two fields from validation, keeping a write within 10 queries.
+- A constraint on expressions, such as `Lower("email")`, reports its violation as a non-field error. `staff_member_email_unique` sets `violation_error_code="duplicate_email"` and a readable `violation_error_message`, which reach the client as is.
+- `full_clean()` checks each check constraint with its own query inside a savepoint, three queries in a test. The credential services call `full_clean(validate_constraints=False)` and `Credential.clean()` checks the dates in Python, which also puts the message on `expires_on`; the database constraint stays the guarantee.
+- `credential_renew` lets the unique index on `supersedes_id` decide: the `IntegrityError` of a second renewal becomes a 409. `credential_update` locks only the credential's row with `select_for_update(of=("self",))`.

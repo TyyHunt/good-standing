@@ -8,7 +8,9 @@ from config.fetch_modes import selector_fetch_mode
 
 def membership_for(*, actor: User, organization_id: int) -> Membership:
     return get_object_or_404(
-        Membership.objects.filter(user=actor).fetch_mode(selector_fetch_mode()),
+        Membership.objects.filter(user=actor)
+        .select_related("organization")
+        .fetch_mode(selector_fetch_mode()),
         organization_id=organization_id,
     )
 

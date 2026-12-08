@@ -4,6 +4,7 @@ import pytest
 from django.db import DatabaseError
 from django.test import Client
 
+from apps.audit.models import AuditEvent
 from apps.orgs.models import Membership, Organization
 from apps.orgs.services import organization_create
 from apps.users.tests.factories import UserFactory
@@ -56,3 +57,18 @@ def test_a_failed_membership_leaves_no_clinic() -> None:
         organization_create(actor=user, name="Northside Clinic")
 
     assert not Organization.objects.exists()
+
+
+@pytest.mark.django_db
+def test_creating_a_clinic_records_an_audit_row() -> None:
+    user = UserFactory.create()
+
+    clinic = organization_create(actor=user, name="Northside Clinic")
+
+    event = AuditEvent.objects.get()
+    assert (event.organization, event.actor, event.action) == (
+        clinic,
+        user,
+        "organization.created",
+    )
+    assert event.changes == {"name": "Northside Clinic"}

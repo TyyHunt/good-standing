@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -17,6 +18,10 @@ class StaffMember(models.Model):
                 models.F("organization"),
                 Lower("email"),
                 name="staff_member_email_unique",
+                violation_error_code="duplicate_email",
+                violation_error_message=(
+                    "A staff member with this email already exists in this clinic."
+                ),
             ),
         )
 
@@ -59,6 +64,10 @@ class Credential(models.Model):
             models.CheckConstraint(
                 condition=models.Q(expires_on__gt=models.F("issued_on")),
                 name="credential_expires_after_issue",
+                violation_error_code="expires_before_issue",
+                violation_error_message=(
+                    "The expiry date must come after the issue date."
+                ),
             ),
             models.CheckConstraint(
                 condition=~models.Q(supersedes=models.F("id")),
@@ -68,3 +77,14 @@ class Credential(models.Model):
 
     def __str__(self) -> str:
         return self.identifier
+
+    def clean(self) -> None:
+        if self.issued_on and self.expires_on and self.expires_on <= self.issued_on:
+            raise ValidationError(
+                {
+                    "expires_on": ValidationError(
+                        "The expiry date must come after the issue date.",
+                        code="expires_before_issue",
+                    )
+                }
+            )
