@@ -2,7 +2,7 @@ import datetime as dt
 from dataclasses import dataclass
 from enum import StrEnum
 
-from django.db.models import Case, CharField, QuerySet, Value, When
+from django.db.models import Case, CharField, Count, QuerySet, Value, When
 
 from apps.compliance.models import Credential, StaffMember
 from apps.orgs.selectors import membership_for
@@ -62,6 +62,12 @@ def credential_list(
             output_field=CharField(),
         )
     )
+    counts = {status: 0 for status in CredentialStatus} | {
+        row["status"]: row["total"]
+        for row in credentials.order_by().values("status").annotate(total=Count("pk"))
+    }
+    if status:
+        credentials = credentials.filter(status=status)
     rows = credentials.order_by("expires_on", "pk").values(
         "id",
         "identifier",
@@ -72,7 +78,7 @@ def credential_list(
         "credential_type__name",
     )
     return CredentialList(
-        counts={},
+        counts=counts,
         credentials=[
             CredentialRow(
                 id=row["id"],
