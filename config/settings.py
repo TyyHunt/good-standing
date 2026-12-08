@@ -47,6 +47,7 @@ ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
+ACCOUNT_RATE_LIMITS = env.rate_limits
 
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)
@@ -114,6 +115,13 @@ DATABASES = {
         "HOST": db["host"] or "",
         "PORT": db["port"] or 5432,
         "OPTIONS": {"pool": True},
+    }
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
     }
 }
 

@@ -3,13 +3,25 @@ import type { ErrorResponseErrorsItem } from "./api/allauth/model/errorResponseE
 
 export const UNREACHABLE = "Could not reach the server. Try again.";
 
+type ServerAnswer = { status: number; data: unknown };
+
+function errorsIn(data: unknown): readonly ErrorResponseErrorsItem[] {
+  return typeof data === "object" && data !== null && "errors" in data && Array.isArray(data.errors)
+    ? data.errors
+    : [];
+}
+
 export function showServerErrors<Fields extends FieldValues>(
   setError: UseFormSetError<Fields>,
   fields: readonly Path<Fields>[],
-  errors: readonly ErrorResponseErrorsItem[] = [],
+  response: ServerAnswer,
 ): void {
+  if (response.status === 429) {
+    setError("root", { message: "Too many attempts. Wait a minute and try again." });
+    return;
+  }
   const messages = new Map<Path<Fields> | "root", string[]>();
-  for (const error of errors) {
+  for (const error of errorsIn(response.data)) {
     const field = fields.find((name) => name === error.param) ?? "root";
     messages.set(field, [...(messages.get(field) ?? []), error.message]);
   }

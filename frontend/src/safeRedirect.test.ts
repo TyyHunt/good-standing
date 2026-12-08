@@ -7,6 +7,7 @@ test.each([
   ["https://evil.example/", undefined],
   ["//evil.example/", undefined],
   ["/\\evil.example/", undefined],
+  ["/.//evil.example/", undefined],
   [undefined, undefined],
   [42, undefined],
   ["http://[", undefined],

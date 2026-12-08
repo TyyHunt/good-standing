@@ -33,3 +33,11 @@ def test_blank_emails_do_not_collide() -> None:
     UserFactory.create(email="")
 
     assert User.objects.filter(email="").count() == 2
+
+
+def test_cleaning_a_user_lowercases_the_whole_email() -> None:
+    user = User(email="Bea@Example.com")
+
+    user.clean()
+
+    assert user.email == "bea@example.com"
