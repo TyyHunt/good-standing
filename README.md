@@ -26,6 +26,8 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, and one successor per credential | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
+| Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
 | Login refuses a request without the CSRF token. Sign-up mails a verification link, and confirming it in the same session signs the account in. While sign-up is closed, the server refuses it and its config says so | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
@@ -93,3 +95,4 @@ After an API change, run `make client` and commit the regenerated `schema.json`,
 - [0002. Custom user model from the first migration](docs/adr/0002-custom-user-model.md)
 - [0003. No host yet: the image is the release](docs/adr/0003-no-host-yet-the-image-is-the-release.md)
 - [0004. Sessions over JWT](docs/adr/0004-sessions-over-jwt.md)
+- [0006. One database, the clinic key on the staff member](docs/adr/0006-one-database-clinic-key-on-staff.md)
