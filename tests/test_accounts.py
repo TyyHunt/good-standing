@@ -64,7 +64,7 @@ def test_signup_sends_the_verification_link(client: Client, settings: Settings) 
     assert response.status_code == 401
     [message] = mail.outbox
     assert message.to == ["ana@example.com"]
-    assert re.search(r"http://testserver/account/verify-email/\S+", message.body)
+    assert re.search(r"http://testserver/account/verify-email/\S+", str(message.body))
 
 
 @pytest.mark.django_db

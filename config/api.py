@@ -4,8 +4,11 @@ from django.conf import settings
 from django.db import DatabaseError, connection
 from django.http import HttpRequest
 from ninja import NinjaAPI, Schema, Status
+from ninja.security import django_auth
 
-api = NinjaAPI(title="Good Standing", version="1.0.0", urls_namespace="api")
+api = NinjaAPI(
+    title="Good Standing", version="1.0.0", urls_namespace="api", auth=django_auth
+)
 
 DatabaseStatus = Literal["ok", "unavailable"]
 
@@ -29,8 +32,28 @@ def database_status() -> DatabaseStatus:
     response={200: MetaOut, 503: MetaOut},
     operation_id="meta_read",
     tags=["meta"],
+    auth=None,
 )
 def meta_read(request: HttpRequest) -> Status[MetaOut]:
     database = database_status()
     status = 200 if database == "ok" else 503
     return Status(status, MetaOut(commit=settings.COMMIT_SHA, database=database))
+
+
+class MeOut(Schema):
+    id: int
+    email: str
+
+
+class ErrorOut(Schema):
+    detail: str
+
+
+@api.get(
+    "/me",
+    response={200: MeOut, 401: ErrorOut},
+    operation_id="me_read",
+    tags=["accounts"],
+)
+def me_read(request: HttpRequest) -> MeOut:
+    return MeOut.model_validate(request.user, from_attributes=True)

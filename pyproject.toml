@@ -56,6 +56,10 @@ files = ["apps", "config", "tests", "manage.py"]
 plugins = ["mypy_django_plugin.main", "pydantic.mypy"]
 
 [[tool.mypy.overrides]]
+module = ["allauth.*"]
+follow_untyped_imports = true
+
+[[tool.mypy.overrides]]
 module = ["factory", "factory.*"]
 implicit_reexport = true
 
