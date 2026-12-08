@@ -13,6 +13,7 @@ import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { RequestPasswordReset } from "./pages/RequestPasswordReset.tsx";
 import { RouteError } from "./pages/RouteError.tsx";
 import { Signup } from "./pages/Signup.tsx";
 import { VerifyEmail } from "./pages/VerifyEmail.tsx";
@@ -61,6 +62,12 @@ const verifyEmailRoute = createRoute({
   component: VerifyEmail,
 });
 
+const requestPasswordResetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/password/reset",
+  component: RequestPasswordReset,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authenticated",
@@ -85,6 +92,7 @@ const routeTree = rootRoute.addChildren([
   signupRoute,
   checkEmailRoute,
   verifyEmailRoute,
+  requestPasswordResetRoute,
   authenticatedRoute.addChildren([dashboardRoute]),
 ]);
 

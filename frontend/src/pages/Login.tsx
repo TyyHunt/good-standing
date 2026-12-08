@@ -1,4 +1,4 @@
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthLogin } from "../api/allauth/authentication-account/authentication-account.ts";
 import { TextField } from "../components/TextField.tsx";
@@ -78,6 +78,14 @@ export function Login() {
           Log in
         </button>
       </form>
+      <p className="mt-6">
+        <Link
+          to="/account/password/reset"
+          className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          Forgot your password?
+        </Link>
+      </p>
     </main>
   );
 }
