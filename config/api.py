@@ -6,6 +6,7 @@ from django.http import HttpRequest
 from ninja import NinjaAPI, Schema, Status
 from ninja.security import django_auth
 
+from apps.compliance.api import router as staff_router
 from apps.orgs.api import router as organizations_router
 from config.schemas import ErrorOut
 
@@ -59,3 +60,4 @@ def me_read(request: HttpRequest) -> MeOut:
 
 
 api.add_router("/organizations", organizations_router)
+api.add_router("/organizations", staff_router)

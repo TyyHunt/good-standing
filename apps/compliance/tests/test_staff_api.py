@@ -15,7 +15,8 @@ def staff_url(organization_id: int) -> str:
 @pytest.mark.django_db
 def test_staff_of_another_clinic_is_not_found(client: Client) -> None:
     membership = MembershipFactory.create()
-    other = StaffMemberFactory.create().organization
+    other = MembershipFactory.create().organization
+    StaffMemberFactory.create(organization=other)
     client.force_login(membership.user)
 
     response = client.get(staff_url(other.pk))
