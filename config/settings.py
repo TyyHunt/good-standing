@@ -33,6 +33,8 @@ INSTALLED_APPS = [
     "django_vite",
     "ninja",
     "apps.users",
+    "apps.orgs",
+    "apps.compliance",
 ]
 
 AUTH_USER_MODEL = "users.User"

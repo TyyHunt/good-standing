@@ -67,5 +67,9 @@ implicit_reexport = true
 module = ["tests.*", "apps.*.tests.*"]
 disallow_untyped_calls = false
 
+[[tool.mypy.overrides]]
+module = ["apps.*.admin"]
+disable_error_code = ["type-arg"]
+
 [tool.django-stubs]
 django_settings_module = "config.settings_test"
