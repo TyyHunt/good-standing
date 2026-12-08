@@ -6,8 +6,14 @@ const ALLAUTH = "/_allauth/browser/v1";
 
 export const PASSWORD = "correct-horse-battery-staple";
 
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
 export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const suffix = Array.from(
+    { length: 12 },
+    () => LETTERS[Math.floor(Math.random() * LETTERS.length)],
+  ).join("");
+  return `${prefix}-${suffix}@example.com`;
 }
 
 async function csrfToken(request: APIRequestContext): Promise<string> {
