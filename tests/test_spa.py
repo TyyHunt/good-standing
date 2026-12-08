@@ -20,7 +20,9 @@ def test_spa_scripts_carry_the_csp_nonce(client: Client) -> None:
     assert f'nonce="{match.group(1)}"'.encode() in response.content
 
 
-@pytest.mark.parametrize("path", ["/api/missing", "/static/missing.js"])
+@pytest.mark.parametrize(
+    "path", ["/api/missing", "/static/missing.js", "/_allauth/missing"]
+)
 def test_spa_leaves_server_paths_alone(client: Client, path: str) -> None:
     response = client.get(path)
 
