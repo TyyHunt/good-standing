@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import {
   expectNoAxeViolations,
+  failLogins,
   logIn,
   PASSWORD,
   signUp,
@@ -24,7 +25,24 @@ test("a wrong password shows the server's message beside the password field", as
     "The email address and/or password you specified are not correct.",
   );
   await expect(password).toBeFocused();
+  await expect(page.getByRole("alert")).toHaveText(
+    "The email address and/or password you specified are not correct.",
+  );
   await expectNoAxeViolations(page);
+});
+
+test("five wrong passwords lock the account, even for the right one", async ({ page, request }) => {
+  const email = uniqueEmail("locked");
+  await verifiedAccount(request, email);
+  await failLogins(request, email, 5);
+  await page.goto("/account/login");
+
+  await logIn(page, email);
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Too many failed login attempts. Try again later.",
+  );
+  await expect(page).toHaveURL("/account/login");
 });
 
 test("logs in and out by keyboard alone", async ({ page, request }) => {
@@ -82,10 +100,20 @@ test("an expired session returns to the same route after login", async ({
   await expect(page).toHaveURL("/dashboard");
 
   await context.clearCookies({ name: "sessionid" });
-  await page.goto("/dashboard");
+  await page.goto("/dashboard?from=expired");
 
-  await expect(page).toHaveURL("/account/login?redirect=%2Fdashboard");
+  await expect(page).toHaveURL(/^[^?]*\/account\/login\?redirect=/);
   await logIn(page, email);
+  await expect(page).toHaveURL("/dashboard?from=expired");
+});
+
+test("a login link that points off the site lands on the dashboard", async ({ page, request }) => {
+  const email = uniqueEmail("off-site");
+  await verifiedAccount(request, email);
+  await page.goto("/account/login?redirect=https://evil.example/");
+
+  await logIn(page, email);
+
   await expect(page).toHaveURL("/dashboard");
 });
 

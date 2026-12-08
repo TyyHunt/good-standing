@@ -162,6 +162,15 @@ jobs:
         if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         working-directory: frontend
         run: npx playwright test --grep-invert @smoke
+      - name: Server log
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: |
+          docker compose logs --no-color web > web.log
+          if grep -F "[ERROR]" web.log; then exit 1; fi
+          if grep -qE "/(verify-email|password/reset/key)/[^/ ]+" web.log; then
+            echo "A verification or reset key reached the server log."
+            exit 1
+          fi
       - name: Stack logs
         if: ${{ failure() }}
         run: docker compose logs --no-color

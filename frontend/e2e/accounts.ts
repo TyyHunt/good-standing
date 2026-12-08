@@ -86,6 +86,16 @@ export async function resetPassword(
   expect(await post(request, "/auth/password/reset", { key, password })).toBe(401);
 }
 
+export async function failLogins(
+  request: APIRequestContext,
+  email: string,
+  times: number,
+): Promise<void> {
+  for (let attempt = 0; attempt < times; attempt += 1) {
+    expect(await post(request, "/auth/login", { email, password: "not-the-password" })).toBe(400);
+  }
+}
+
 export async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
