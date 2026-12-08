@@ -9,7 +9,7 @@ import { useOnline } from "../useOnline.ts";
 
 const STATUSES = Object.values(CredentialStatus);
 
-const ACTIVE = { className: "font-bold decoration-2" };
+const ACTIVE = { className: "decoration-2", style: { fontWeight: 700 } };
 
 const LABELS: Record<CredentialStatus, string> = {
   valid: "Valid",
