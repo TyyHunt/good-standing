@@ -14,7 +14,7 @@ Every version below is the one in a committed lockfile, checked on the date give
 
 | Package | Version | Checked | Notes |
 |---|---|---|---|
-| Django | 6.1.3 | 2026-11-24 | Released 2026-11-03 with five low-severity security fixes, per its release notes and PyPI. |
+| Django | 6.1.4 | 2026-12-07 | Released 2026-12-02 with seven security fixes, two of them high severity, per its release notes and PyPI. |
 | django-ninja | 1.8.0 | 2026-11-24 | Returning a `(status, body)` tuple is deprecated in 1.8. Views return `ninja.Status`. |
 | django-allauth | 65.22.0 | 2026-11-24 | Installed with the `headless` and `mfa` extras. Configured from the accounts work onward. |
 | psycopg | 3.3.9 | 2026-11-24 | With `psycopg-pool` 3.3.3, enabled through `"OPTIONS": {"pool": True}`. |
