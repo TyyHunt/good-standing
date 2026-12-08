@@ -127,3 +127,16 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
     .analyze();
   expect(results.violations).toEqual([]);
 }
+
+export async function signInToDemoClinic(
+  page: Page,
+  request: APIRequestContext,
+  prefix: string,
+): Promise<void> {
+  const email = uniqueEmail(prefix);
+  await verifiedAccount(request, email);
+  joinDemoClinic(email);
+  await page.goto("/account/login");
+  await logIn(page, email);
+  await expect(page).toHaveURL("/dashboard");
+}
