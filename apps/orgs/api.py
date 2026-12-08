@@ -1,9 +1,10 @@
-from typing import Annotated, Literal
+from typing import Annotated
 
 from django.http import HttpRequest
 from ninja import Router, Schema, Status
 from pydantic import StringConstraints
 
+from apps.orgs.models import Membership
 from apps.orgs.services import organization_create
 from config.auth import signed_in_user
 from config.schemas import ErrorOut
@@ -20,7 +21,7 @@ class OrganizationIn(Schema):
 class OrganizationOut(Schema):
     id: int
     name: str
-    role: Literal["admin", "viewer"]
+    role: Membership.Role
 
 
 @router.post(
@@ -33,5 +34,10 @@ def organization_create_endpoint(
 ) -> Status[OrganizationOut]:
     organization = organization_create(actor=signed_in_user(request), name=payload.name)
     return Status(
-        201, OrganizationOut(id=organization.pk, name=organization.name, role="admin")
+        201,
+        OrganizationOut(
+            id=organization.pk,
+            name=organization.name,
+            role=Membership.Role.ADMIN,
+        ),
     )

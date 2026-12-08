@@ -7,7 +7,11 @@ from ninja import NinjaAPI, Schema, Status
 from ninja.security import django_auth
 
 from apps.compliance.api import router as staff_router
+from apps.orgs.api import OrganizationOut
 from apps.orgs.api import router as organizations_router
+from apps.orgs.models import Membership
+from apps.orgs.selectors import memberships_of
+from config.auth import signed_in_user
 from config.schemas import ErrorOut
 
 api = NinjaAPI(
@@ -47,6 +51,7 @@ def meta_read(request: HttpRequest) -> Status[MetaOut]:
 class MeOut(Schema):
     id: int
     email: str
+    organizations: list[OrganizationOut]
 
 
 @api.get(
@@ -56,7 +61,19 @@ class MeOut(Schema):
     tags=["accounts"],
 )
 def me_read(request: HttpRequest) -> MeOut:
-    return MeOut.model_validate(request.user, from_attributes=True)
+    user = signed_in_user(request)
+    return MeOut(
+        id=user.pk,
+        email=user.email,
+        organizations=[
+            OrganizationOut(
+                id=membership.organization_id,
+                name=membership.organization.name,
+                role=Membership.Role(membership.role),
+            )
+            for membership in memberships_of(actor=user)
+        ],
+    )
 
 
 api.add_router("/organizations", organizations_router)
