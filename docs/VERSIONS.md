@@ -117,3 +117,11 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - The repository is private on GitHub Free. Branch protection on a private repository returns HTTP 403, "Upgrade to GitHub Pro or make this repository public". The rule waits for the repository to go public: require `python`, `frontend` and `image-smoke`, require branches to be up to date, apply to admins, and allow no force pushes or deletions.
 - The API reports no `security_and_analysis` settings for the private repository, so push protection is checked again when it goes public.
 - CI runs on GitHub-hosted `ubuntu-24.04` runners.
+
+## Clinic data and screens
+
+- `Credential.supersedes` deletes with `RESTRICT`, not `PROTECT`. `PROTECT` refuses even when the referencing credential is being deleted in the same cascade, so a staff member or clinic with a renewal could not be deleted; `RESTRICT` allows that cascade and still refuses deleting a superseded credential alone (`django/db/models/deletion.py`, Django 6.1.4).
+- A partial unique constraint, `organization_one_demo`, allows one clinic with `is_demo`; `seed_demo` finds it by that flag, so parallel seeds cannot make two.
+- TanStack Router's `Link` writes `aria-current="page"` itself when active, and by default matches search params partially, so a link with `search={{}}` is active on every filtered view. The filter links set `activeOptions={{ exact: true }}`.
+- With `placeholderData: keepPreviousData`, TanStack Query keeps the previous rows while a new filter loads and reports `isPlaceholderData`; the dashboard shows "Loading ... credentials" in that window so old rows never sit under a new label.
+- Chromium makes a scroll container keyboard-focusable on its own; Safari does not, and Biome's `noNoninteractiveTabindex` refuses `tabIndex={0}` on a non-interactive element. The credential table fits 390 pixels instead: the identifier column hides below Tailwind's `sm` breakpoint and cells wrap.

@@ -48,7 +48,7 @@ class Credential(models.Model):
     expires_on = models.DateField()
     supersedes = models.OneToOneField(
         "self",
-        on_delete=models.PROTECT,
+        on_delete=models.RESTRICT,
         null=True,
         blank=True,
         related_name="superseded_by",
@@ -59,6 +59,10 @@ class Credential(models.Model):
             models.CheckConstraint(
                 condition=models.Q(expires_on__gt=models.F("issued_on")),
                 name="credential_expires_after_issue",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(supersedes=models.F("id")),
+                name="credential_not_superseding_itself",
             ),
         )
 

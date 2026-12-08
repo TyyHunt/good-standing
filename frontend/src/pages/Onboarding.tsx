@@ -24,6 +24,7 @@ export function Onboarding() {
       setError("root", { message: UNREACHABLE });
       return;
     }
+    const status: number = response.status;
     if (response.status === 201) {
       await navigate({ to: "/staff" });
       return;
@@ -32,7 +33,11 @@ export function Onboarding() {
       await navigate({ to: "/account/login", search: { redirect: "/onboarding" } });
       return;
     }
-    setError("name", { message: "Enter a name for your clinic." }, { shouldFocus: true });
+    if (status === 422) {
+      setError("name", { message: "Enter a name of 1 to 200 characters." }, { shouldFocus: true });
+      return;
+    }
+    setError("root", { message: "Could not create the clinic. Try again." });
   });
 
   return (
@@ -47,6 +52,7 @@ export function Onboarding() {
         <TextField
           label="Clinic name"
           autoComplete="organization"
+          maxLength={200}
           required
           error={errors.name?.message}
           {...register("name")}

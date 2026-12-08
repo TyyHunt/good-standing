@@ -51,7 +51,7 @@ test("a blank clinic name says what is missing", async ({ page, request }) => {
 
   const name = page.getByLabel("Clinic name");
   await expect(name).toHaveAttribute("aria-invalid", "true");
-  await expect(name).toHaveAccessibleDescription("Enter a name for your clinic.");
+  await expect(name).toHaveAccessibleDescription("Enter a name of 1 to 200 characters.");
   await expect(name).toBeFocused();
 });
 
@@ -117,4 +117,36 @@ test("an unreachable server on the staff list offers to try again", async ({ pag
   await page.unroute("**/api/organizations/*/staff");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("row").nth(1)).toContainText("Avery Ashford");
+});
+
+test("a refused clinic that is not about the name says the clinic was not created", async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail("refused-clinic");
+  await verifiedAccount(request, email);
+  await signedIn(page, email);
+  await page.goto("/onboarding");
+  await page.route("**/api/organizations", (route) =>
+    route.fulfill({ status: 403, json: { detail: "CSRF check Failed" } }),
+  );
+
+  await page.getByLabel("Clinic name").fill("Northside Clinic");
+  await page.getByRole("button", { name: "Create clinic" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText("Could not create the clinic. Try again.");
+});
+
+test("a user who has a clinic is sent from onboarding to the dashboard", async ({
+  page,
+  request,
+}) => {
+  const email = uniqueEmail("has-clinic");
+  await verifiedAccount(request, email);
+  joinDemoClinic(email);
+  await signedIn(page, email);
+
+  await page.goto("/onboarding");
+
+  await expect(page).toHaveURL("/dashboard");
 });
