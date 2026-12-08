@@ -161,6 +161,8 @@ jobs:
       - name: End-to-end tests
         if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         working-directory: frontend
+        env:
+          SEED_DEMO_COMMAND: docker compose exec -T web python manage.py seed_demo
         run: npx playwright test --grep-invert @smoke
       - name: Server log
         if: ${{ !cancelled() && steps.stack.outcome == 'success' }}

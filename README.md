@@ -39,6 +39,7 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | Sign-up, the emailed link and the first sign-in work by keyboard alone on the built image, with the mail caught by Mailpit inside the stack, and axe finds no violations | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | Sign-up shows every server message beside its field and says when sign-up is closed. Offline, an unreachable server, a used link and a link opened in another browser each have a designed state | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | A password reset works through the emailed link by keyboard alone, and the new password logs in. A used link, a weak password, offline and an unreachable server each have a designed state, and the request screen answers the same for an address with no account. A sixth request in a minute is told to wait | [frontend/e2e/reset.spec.ts](frontend/e2e/reset.spec.ts) | `image-smoke` |
+| A new user creates a clinic from the dashboard and reaches its staff list by keyboard. A blank name, offline and an unreachable server each have a designed state, the staff list shows its rows, its empty state and an error with a way to try again, and axe finds no violations | [frontend/e2e/clinic.spec.ts](frontend/e2e/clinic.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |
 | The server log holds no errors and no verification or reset key | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Server log" step | `image-smoke` |
@@ -72,7 +73,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:8000. Vite serves the scripts with hot reload, and Mailpit shows sent mail at http://localhost:8025.
+Open http://localhost:8000. Vite serves the scripts with hot reload, and Mailpit shows sent mail at http://localhost:8025. To see a clinic full of synthetic staff, sign up, then run `uv run python manage.py seed_demo --admin-email <your email>`.
 
 Checks, as CI runs them:
 

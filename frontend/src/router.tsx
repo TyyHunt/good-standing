@@ -14,10 +14,12 @@ import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
+import { Onboarding } from "./pages/Onboarding.tsx";
 import { RequestPasswordReset } from "./pages/RequestPasswordReset.tsx";
 import { ResetPassword } from "./pages/ResetPassword.tsx";
 import { RouteError } from "./pages/RouteError.tsx";
 import { Signup } from "./pages/Signup.tsx";
+import { Staff } from "./pages/Staff.tsx";
 import { VerifyEmail } from "./pages/VerifyEmail.tsx";
 import { RouteAnnouncer } from "./RouteAnnouncer.tsx";
 import { safeRedirect } from "./safeRedirect.ts";
@@ -95,6 +97,25 @@ const dashboardRoute = createRoute({
   component: Dashboard,
 });
 
+const onboardingRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/onboarding",
+  component: Onboarding,
+});
+
+const staffRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/staff",
+  beforeLoad: ({ context }) => {
+    const clinic = context.me.organizations[0];
+    if (!clinic) {
+      throw redirect({ to: "/onboarding" });
+    }
+    return { clinic };
+  },
+  component: Staff,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   loginRoute,
@@ -103,7 +124,7 @@ const routeTree = rootRoute.addChildren([
   verifyEmailRoute,
   requestPasswordResetRoute,
   resetPasswordRoute,
-  authenticatedRoute.addChildren([dashboardRoute]),
+  authenticatedRoute.addChildren([dashboardRoute, onboardingRoute, staffRoute]),
 ]);
 
 export const router = createRouter({

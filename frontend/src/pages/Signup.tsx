@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthSignup } from "../api/allauth/authentication-account/authentication-account.ts";
+import { BUTTON, LINK } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
@@ -48,10 +49,7 @@ export function Signup() {
         <h1 className="text-3xl font-semibold tracking-tight">Sign-up opens soon</h1>
         <p className="mt-6">
           New accounts are not open yet. If you already have one,{" "}
-          <Link
-            to="/account/login"
-            className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
+          <Link to="/account/login" className={LINK}>
             log in
           </Link>
           .
@@ -94,7 +92,7 @@ export function Signup() {
           type="submit"
           disabled={!online || isSubmitting}
           aria-describedby={online ? undefined : "offline"}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
+          className={BUTTON}
         >
           Sign up
         </button>
