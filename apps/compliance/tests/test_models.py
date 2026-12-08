@@ -3,7 +3,7 @@ import datetime as dt
 import pytest
 from django.db import IntegrityError
 
-from apps.compliance.models import StaffMember
+from apps.compliance.models import Credential, StaffMember
 from apps.compliance.tests.factories import (
     CredentialFactory,
     CredentialTypeFactory,
@@ -58,3 +58,31 @@ def test_a_credential_is_superseded_at_most_once() -> None:
         CredentialFactory.create(
             staff_member=original.staff_member, supersedes=original
         )
+
+
+@pytest.mark.django_db
+def test_deleting_a_staff_member_with_a_renewal_deletes_both() -> None:
+    original = CredentialFactory.create()
+    CredentialFactory.create(staff_member=original.staff_member, supersedes=original)
+
+    original.staff_member.delete()
+
+    assert not Credential.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_superseded_credential_cannot_be_deleted_alone() -> None:
+    original = CredentialFactory.create()
+    CredentialFactory.create(staff_member=original.staff_member, supersedes=original)
+
+    with pytest.raises(IntegrityError):
+        original.delete()
+
+
+@pytest.mark.django_db
+def test_a_credential_cannot_supersede_itself() -> None:
+    credential = CredentialFactory.create()
+    credential.supersedes = credential
+
+    with pytest.raises(IntegrityError):
+        credential.save()

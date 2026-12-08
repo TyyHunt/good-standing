@@ -77,3 +77,32 @@ def test_seed_demo_admin_email_makes_one_admin_membership() -> None:
 def test_seed_demo_admin_email_for_an_unknown_user_fails() -> None:
     with pytest.raises(CommandError):
         call_command("seed_demo", staff=1, admin_email="nobody@example.com")
+
+
+@pytest.mark.django_db
+def test_seed_reference_keeps_a_type_named_in_another_case() -> None:
+    CredentialType.objects.create(name="basic life support")
+
+    call_command("seed_reference")
+
+    assert CredentialType.objects.filter(name__iexact="Basic Life Support").count() == 1
+
+
+@pytest.mark.django_db
+def test_seed_demo_keeps_a_staff_email_edited_to_another_case() -> None:
+    call_command("seed_demo", staff=1)
+    StaffMember.objects.update(email="Staff1@demo.example")
+
+    call_command("seed_demo", staff=1)
+
+    assert StaffMember.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_seed_demo_finds_a_renamed_demo_clinic() -> None:
+    call_command("seed_demo", staff=1)
+    Organization.objects.update(name="Riverside demo")
+
+    call_command("seed_demo", staff=1)
+
+    assert Organization.objects.count() == 1
