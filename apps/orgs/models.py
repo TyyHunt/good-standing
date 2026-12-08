@@ -23,5 +23,13 @@ class Membership(models.Model):
     )
     role = models.CharField(max_length=20, choices=Role)
 
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                fields=("user", "organization"),
+                name="membership_user_organization_unique",
+            ),
+        )
+
     def __str__(self) -> str:
         return self.role

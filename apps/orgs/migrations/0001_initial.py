@@ -65,5 +65,13 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
+            options={
+                "constraints": [
+                    models.UniqueConstraint(
+                        fields=("user", "organization"),
+                        name="membership_user_organization_unique",
+                    )
+                ],
+            },
         ),
     ]
