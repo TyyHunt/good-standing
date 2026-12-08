@@ -6,6 +6,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { getAllauthBrowserV1AuthEmailVerify } from "./api/allauth/authentication-account/authentication-account.ts";
+import { getAllauthBrowserV1AuthPasswordReset } from "./api/allauth/authentication-password-reset/authentication-password-reset.ts";
 import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configuration.ts";
 import { meRead } from "./api/gen/accounts/accounts.ts";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
@@ -14,6 +15,7 @@ import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 import { RequestPasswordReset } from "./pages/RequestPasswordReset.tsx";
+import { ResetPassword } from "./pages/ResetPassword.tsx";
 import { RouteError } from "./pages/RouteError.tsx";
 import { Signup } from "./pages/Signup.tsx";
 import { VerifyEmail } from "./pages/VerifyEmail.tsx";
@@ -68,6 +70,14 @@ const requestPasswordResetRoute = createRoute({
   component: RequestPasswordReset,
 });
 
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/password/reset/key/$key",
+  loader: ({ params }) =>
+    getAllauthBrowserV1AuthPasswordReset({ headers: { "X-Password-Reset-Key": params.key } }),
+  component: ResetPassword,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authenticated",
@@ -93,6 +103,7 @@ const routeTree = rootRoute.addChildren([
   checkEmailRoute,
   verifyEmailRoute,
   requestPasswordResetRoute,
+  resetPasswordRoute,
   authenticatedRoute.addChildren([dashboardRoute]),
 ]);
 
