@@ -27,6 +27,11 @@ class StaffMember(models.Model):
 class CredentialType(models.Model):
     name = models.CharField(max_length=100)
 
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(Lower("name"), name="credential_type_name_unique"),
+        )
+
     def __str__(self) -> str:
         return self.name
 

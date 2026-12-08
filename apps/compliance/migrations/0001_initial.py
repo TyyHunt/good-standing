@@ -27,6 +27,14 @@ class Migration(migrations.Migration):
                 ),
                 ("name", models.CharField(max_length=100)),
             ],
+            options={
+                "constraints": [
+                    models.UniqueConstraint(
+                        django.db.models.functions.text.Lower("name"),
+                        name="credential_type_name_unique",
+                    )
+                ],
+            },
         ),
         migrations.CreateModel(
             name="StaffMember",
