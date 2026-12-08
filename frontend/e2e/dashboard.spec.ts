@@ -21,7 +21,7 @@ test("the expiring filter shows only expiring credentials and says how many", as
 
   await expect(page).toHaveURL("/dashboard?status=expiring");
   await expect(filter).toHaveAttribute("aria-current", "page");
-  const table = page.getByRole("table");
+  const table = page.getByRole("table", { name: "Expiring credentials" });
   await expect(table.getByRole("row")).toHaveCount(count + 1);
   await expect(table.getByRole("cell", { name: "Expiring", exact: true })).toHaveCount(count);
 });
@@ -45,7 +45,7 @@ test("the filter and the table work by keyboard", async ({ page, request }) => {
   await expect(page).toHaveURL("/dashboard?status=expired");
   await expect(expired).toHaveAttribute("aria-current", "page");
   await expect(expired).toBeFocused();
-  const table = page.getByRole("table");
+  const table = page.getByRole("table", { name: "Expired credentials" });
   await expect(table.getByRole("cell", { name: "Expired", exact: true }).first()).toBeVisible();
   await expect(table.getByRole("cell", { name: "Valid", exact: true })).toHaveCount(0);
   await expect(table.getByRole("cell", { name: "Expiring", exact: true })).toHaveCount(0);
