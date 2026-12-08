@@ -5,6 +5,7 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
+import { getAllauthBrowserV1AuthEmailVerify } from "./api/allauth/authentication-account/authentication-account.ts";
 import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configuration.ts";
 import { meRead } from "./api/gen/accounts/accounts.ts";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
@@ -14,6 +15,7 @@ import { Login } from "./pages/Login.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 import { RouteError } from "./pages/RouteError.tsx";
 import { Signup } from "./pages/Signup.tsx";
+import { VerifyEmail } from "./pages/VerifyEmail.tsx";
 import { RouteAnnouncer } from "./RouteAnnouncer.tsx";
 import { safeRedirect } from "./safeRedirect.ts";
 
@@ -51,6 +53,14 @@ const checkEmailRoute = createRoute({
   component: CheckEmail,
 });
 
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/verify-email/$key",
+  loader: ({ params }) =>
+    getAllauthBrowserV1AuthEmailVerify({ headers: { "X-Email-Verification-Key": params.key } }),
+  component: VerifyEmail,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authenticated",
@@ -74,6 +84,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   signupRoute,
   checkEmailRoute,
+  verifyEmailRoute,
   authenticatedRoute.addChildren([dashboardRoute]),
 ]);
 
