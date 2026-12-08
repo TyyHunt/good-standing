@@ -1,11 +1,20 @@
-import { useMetaRead } from "./api/gen/meta/meta.ts";
+import { Link } from "@tanstack/react-router";
+import { useMetaRead } from "../api/gen/meta/meta.ts";
 
-export function App() {
+export function Home() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16 text-slate-900">
       <h1 className="text-3xl font-semibold tracking-tight">Good Standing</h1>
       <p className="mt-2 text-slate-700">
         Tracks the licenses and certifications a clinic's staff must keep current.
+      </p>
+      <p className="mt-6">
+        <Link
+          to="/account/login"
+          className="font-medium text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          Log in
+        </Link>
       </p>
       <ServerStatus />
     </main>

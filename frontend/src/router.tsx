@@ -1,0 +1,72 @@
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+} from "@tanstack/react-router";
+import { meRead } from "./api/gen/accounts/accounts.ts";
+import { Dashboard } from "./pages/Dashboard.tsx";
+import { Home } from "./pages/Home.tsx";
+import { Login } from "./pages/Login.tsx";
+import { NotFound } from "./pages/NotFound.tsx";
+import { RouteError } from "./pages/RouteError.tsx";
+import { RouteAnnouncer } from "./RouteAnnouncer.tsx";
+import { safeRedirect } from "./safeRedirect.ts";
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <Outlet />
+      <RouteAnnouncer />
+    </>
+  ),
+});
+
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home });
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/login",
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const redirect = safeRedirect(search.redirect);
+    return redirect ? { redirect } : {};
+  },
+  component: Login,
+});
+
+const authenticatedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "authenticated",
+  beforeLoad: async ({ location }) => {
+    const me = await meRead();
+    if (me.status !== 200) {
+      throw redirect({ to: "/account/login", search: { redirect: location.href } });
+    }
+    return { me: me.data };
+  },
+});
+
+const dashboardRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/dashboard",
+  component: Dashboard,
+});
+
+const routeTree = rootRoute.addChildren([
+  homeRoute,
+  loginRoute,
+  authenticatedRoute.addChildren([dashboardRoute]),
+]);
+
+export const router = createRouter({
+  routeTree,
+  defaultErrorComponent: RouteError,
+  defaultNotFoundComponent: NotFound,
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}

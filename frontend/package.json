@@ -16,10 +16,13 @@
   },
   "dependencies": {
     "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-router": "1.171.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.93.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.8",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
