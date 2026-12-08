@@ -63,6 +63,10 @@ class Credential(models.Model):
             models.CheckConstraint(
                 condition=models.Q(expires_on__gt=models.F("issued_on")),
                 name="credential_expires_after_issue",
+                violation_error_code="expires_before_issue",
+                violation_error_message=(
+                    "The expiry date must come after the issue date."
+                ),
             ),
             models.CheckConstraint(
                 condition=~models.Q(supersedes=models.F("id")),

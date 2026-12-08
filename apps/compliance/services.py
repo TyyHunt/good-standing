@@ -1,31 +1,34 @@
 import datetime as dt
 
-from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 
 from apps.audit.services import audit_record
-from apps.compliance.models import Credential, StaffMember
-from apps.orgs.permissions import ADMIN_REQUIRED, can_manage
-from apps.orgs.selectors import membership_for
+from apps.compliance.models import Credential, CredentialType, StaffMember
+from apps.orgs.permissions import managed_clinic
 from apps.users.models import User
+
+ALREADY_RENEWED = "This credential has already been renewed."
+FETCHED = ["staff_member", "credential_type", "supersedes"]
+
+
+class AlreadyRenewed(Exception):
+    pass
 
 
 @transaction.atomic
 def staff_create(
     *, actor: User, organization_id: int, full_name: str, email: str, job_title: str
 ) -> StaffMember:
-    organization = membership_for(
-        actor=actor, organization_id=organization_id
-    ).organization
-    if not can_manage(actor=actor, organization=organization):
-        raise PermissionDenied(ADMIN_REQUIRED)
+    organization = managed_clinic(actor=actor, organization_id=organization_id)
     staff_member = StaffMember(
         organization=organization,
         full_name=full_name,
         email=email,
         job_title=job_title,
     )
-    staff_member.full_clean()
+    staff_member.full_clean(exclude=["organization"])
     staff_member.save()
     audit_record(
         actor=actor,
@@ -37,10 +40,7 @@ def staff_create(
     return staff_member
 
 
-class AlreadyRenewed(Exception):
-    pass
-
-
+@transaction.atomic
 def credential_create(
     *,
     actor: User,
@@ -51,9 +51,53 @@ def credential_create(
     issued_on: dt.date,
     expires_on: dt.date,
 ) -> Credential:
-    return Credential()
+    organization = managed_clinic(actor=actor, organization_id=organization_id)
+    staff_member = StaffMember.objects.filter(
+        pk=staff_member_id, organization=organization
+    ).first()
+    if staff_member is None:
+        raise ValidationError(
+            {
+                "staff_member_id": ValidationError(
+                    "Choose a staff member of this clinic.", code="unknown_staff_member"
+                )
+            }
+        )
+    credential_type = CredentialType.objects.filter(pk=credential_type_id).first()
+    if credential_type is None:
+        raise ValidationError(
+            {
+                "credential_type_id": ValidationError(
+                    "Choose a credential type.", code="unknown_credential_type"
+                )
+            }
+        )
+    credential = Credential(
+        staff_member=staff_member,
+        credential_type=credential_type,
+        identifier=identifier,
+        issued_on=issued_on,
+        expires_on=expires_on,
+    )
+    credential.full_clean(exclude=FETCHED)
+    credential.save()
+    audit_record(
+        actor=actor,
+        organization=organization,
+        action="credential.created",
+        target=credential,
+        changes={
+            "staff_member_id": staff_member_id,
+            "credential_type_id": credential_type_id,
+            "identifier": identifier,
+            "issued_on": issued_on,
+            "expires_on": expires_on,
+        },
+    )
+    return credential
 
 
+@transaction.atomic
 def credential_update(
     *,
     actor: User,
@@ -63,9 +107,41 @@ def credential_update(
     issued_on: dt.date,
     expires_on: dt.date,
 ) -> Credential:
-    return Credential()
+    organization = managed_clinic(actor=actor, organization_id=organization_id)
+    credential = get_object_or_404(
+        Credential.objects.select_for_update(of=("self",)).filter(
+            staff_member__organization=organization
+        ),
+        pk=credential_id,
+    )
+    before = {
+        "identifier": credential.identifier,
+        "issued_on": credential.issued_on,
+        "expires_on": credential.expires_on,
+    }
+    credential.identifier = identifier
+    credential.issued_on = issued_on
+    credential.expires_on = expires_on
+    credential.full_clean(exclude=FETCHED)
+    credential.save(update_fields=["identifier", "issued_on", "expires_on"])
+    audit_record(
+        actor=actor,
+        organization=organization,
+        action="credential.updated",
+        target=credential,
+        changes={
+            "before": before,
+            "after": {
+                "identifier": identifier,
+                "issued_on": issued_on,
+                "expires_on": expires_on,
+            },
+        },
+    )
+    return credential
 
 
+@transaction.atomic
 def credential_renew(
     *,
     actor: User,
@@ -75,4 +151,34 @@ def credential_renew(
     issued_on: dt.date,
     expires_on: dt.date,
 ) -> Credential:
-    return Credential()
+    organization = managed_clinic(actor=actor, organization_id=organization_id)
+    original = get_object_or_404(
+        Credential.objects.filter(staff_member__organization=organization),
+        pk=credential_id,
+    )
+    renewal = Credential(
+        staff_member_id=original.staff_member_id,
+        credential_type_id=original.credential_type_id,
+        identifier=identifier,
+        issued_on=issued_on,
+        expires_on=expires_on,
+        supersedes=original,
+    )
+    renewal.full_clean(exclude=FETCHED)
+    try:
+        renewal.save()
+    except IntegrityError as error:
+        raise AlreadyRenewed(ALREADY_RENEWED) from error
+    audit_record(
+        actor=actor,
+        organization=organization,
+        action="credential.renewed",
+        target=renewal,
+        changes={
+            "supersedes": original.pk,
+            "identifier": identifier,
+            "issued_on": issued_on,
+            "expires_on": expires_on,
+        },
+    )
+    return renewal
