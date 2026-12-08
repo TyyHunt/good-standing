@@ -2,6 +2,7 @@ import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthLogin } from "../api/allauth/authentication-account/authentication-account.ts";
 import { TextField } from "../components/TextField.tsx";
+import { showServerErrors } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
 const route = getRouteApi("/account/login");
@@ -35,10 +36,7 @@ export function Login() {
       });
       return;
     }
-    for (const error of response.data.errors ?? []) {
-      const field = error.param === "email" || error.param === "password" ? error.param : "root";
-      setError(field, { message: error.message }, { shouldFocus: true });
-    }
+    showServerErrors(setError, ["email", "password"], response.data.errors);
   });
 
   return (

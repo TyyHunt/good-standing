@@ -27,10 +27,12 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
-| Login refuses a request without the CSRF token, and sign-up mails a verification link, or is refused while sign-up is closed | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
+| Login refuses a request without the CSRF token. Sign-up mails a verification link, and confirming it in the same session signs the account in. While sign-up is closed, the server refuses it and its config says so | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
 | Login and logout work by keyboard alone, focus moves to each new page's heading, and axe finds no WCAG 2.1 AA violations | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
 | A wrong password shows the server's message beside the field, offline disables login, an unverified email is told so, and an expired session returns to the same page after login | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
+| Sign-up, the emailed link and the first sign-in work by keyboard alone on the built image, with the mail caught by Mailpit inside the stack, and axe finds no violations | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
+| Sign-up shows every server message beside its field and says when sign-up is closed. Offline, an unreachable server, a used link and a link opened in another browser each have a designed state | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts) | `frontend` |
 | The typed client matches the server's schema and allauth's, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |

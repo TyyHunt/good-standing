@@ -1,4 +1,5 @@
 import re
+from urllib.parse import unquote
 
 import pytest
 from allauth.account.models import EmailAddress
@@ -12,6 +13,7 @@ from apps.users.tests.factories import PASSWORD, UserFactory
 CONFIG = "/_allauth/browser/v1/config"
 LOGIN = "/_allauth/browser/v1/auth/login"
 SIGNUP = "/_allauth/browser/v1/auth/signup"
+VERIFY = "/_allauth/browser/v1/auth/email/verify"
 
 
 def verified_user(email: str) -> User:
@@ -79,3 +81,33 @@ def test_signup_is_refused_when_closed(client: Client, settings: Settings) -> No
 
     assert response.status_code == 403
     assert not User.objects.exists()
+
+
+def test_config_reports_signup_closed(client: Client, settings: Settings) -> None:
+    settings.SIGNUP_OPEN = False
+
+    response = client.get(CONFIG)
+
+    assert response.json()["data"]["account"]["is_open_for_signup"] is False
+
+
+@pytest.mark.django_db
+def test_verifying_in_the_signup_session_signs_in(
+    client: Client, settings: Settings
+) -> None:
+    settings.SIGNUP_OPEN = True
+    client.post(
+        SIGNUP,
+        {"email": "ana@example.com", "password": PASSWORD},
+        content_type="application/json",
+    )
+    [message] = mail.outbox
+    match = re.search(r"/account/verify-email/(\S+)", str(message.body))
+    assert match is not None
+
+    response = client.post(
+        VERIFY, {"key": unquote(match.group(1))}, content_type="application/json"
+    )
+
+    assert response.status_code == 200
+    assert client.get("/api/me").json()["email"] == "ana@example.com"
