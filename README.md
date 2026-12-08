@@ -25,17 +25,18 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | The built image serves the commit it was built from, and the page loads with no console errors under its content security policy | [frontend/e2e/meta.spec.ts](frontend/e2e/meta.spec.ts) | `image-smoke` |
 | `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
-| Accounts use the custom user model from the first migration, with one account per email address in any letter case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
 | Login refuses a request without the CSRF token. Sign-up mails a verification link, and confirming it in the same session signs the account in. While sign-up is closed, the server refuses it and its config says so | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
 | Login and logout work by keyboard alone, focus moves to each new page's heading, and axe finds no WCAG 2.1 AA violations | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
-| A wrong password shows the server's message beside the field, offline disables login, an unverified email is told so, and an expired session returns to the same page after login | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
+| A wrong password shows the server's message beside the field and announces it, offline disables login, an unverified email is told so, an expired session returns to the same page after login, and five wrong passwords lock the account even for the right one, across every server worker | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
 | Sign-up, the emailed link and the first sign-in work by keyboard alone on the built image, with the mail caught by Mailpit inside the stack, and axe finds no violations | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | Sign-up shows every server message beside its field and says when sign-up is closed. Offline, an unreachable server, a used link and a link opened in another browser each have a designed state | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
-| A password reset works through the emailed link by keyboard alone, and the new password logs in. A used link, a weak password, offline and an unreachable server each have a designed state, and the request screen answers the same for an address with no account | [frontend/e2e/reset.spec.ts](frontend/e2e/reset.spec.ts) | `image-smoke` |
-| Unknown paths and an unreachable server each have their own page | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
-| Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts) | `frontend` |
+| A password reset works through the emailed link by keyboard alone, and the new password logs in. A used link, a weak password, offline and an unreachable server each have a designed state, and the request screen answers the same for an address with no account. A sixth request in a minute is told to wait | [frontend/e2e/reset.spec.ts](frontend/e2e/reset.spec.ts) | `image-smoke` |
+| Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
+| Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |
+| The server log holds no errors and no verification or reset key | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Server log" step | `image-smoke` |
 | The typed client matches the server's schema and allauth's, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
 | Entry JavaScript stays at or under 200 kB gzip and CSS at or under 30 kB | [frontend/scripts/check-bundle.ts](frontend/scripts/check-bundle.ts) | `frontend` |
 
