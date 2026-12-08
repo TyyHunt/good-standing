@@ -19,7 +19,9 @@ export default defineConfig({
   allauth: {
     input: {
       target: "../allauth-schema.json",
-      filters: { tags: ["Authentication: Account", "Authentication: Current Session"] },
+      filters: {
+        tags: ["Authentication: Account", "Authentication: Current Session", "Configuration"],
+      },
     },
     output: {
       mode: "tags-split",
