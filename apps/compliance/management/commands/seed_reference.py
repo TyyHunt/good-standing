@@ -19,4 +19,6 @@ class Command(BaseCommand):
 
     def handle(self, *args: Any, **options: Any) -> None:
         for name in CREDENTIAL_TYPES:
-            CredentialType.objects.get_or_create(name=name)
+            CredentialType.objects.get_or_create(
+                name__iexact=name, defaults={"name": name}
+            )

@@ -14,7 +14,10 @@ router = Router(tags=["organizations"])
 
 class OrganizationIn(Schema):
     name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+        str,
+        StringConstraints(
+            strip_whitespace=True, min_length=1, max_length=200, pattern=r"^[^\x00]*$"
+        ),
     ]
 
 

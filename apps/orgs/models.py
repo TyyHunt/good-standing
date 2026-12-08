@@ -6,6 +6,15 @@ class Organization(models.Model):
     name = models.CharField(max_length=200)
     is_demo = models.BooleanField(default=False)
 
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                fields=("is_demo",),
+                condition=models.Q(is_demo=True),
+                name="organization_one_demo",
+            ),
+        )
+
     def __str__(self) -> str:
         return self.name
 

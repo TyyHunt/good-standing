@@ -11,6 +11,7 @@ test("saves the screens the README shows", async ({ page, request }) => {
 
   await page.getByRole("link", { name: /^Expiring/ }).click();
   await expect(page).toHaveURL("/dashboard?status=expiring");
+  await expect(page.getByRole("table", { name: "Expiring credentials" })).toBeVisible();
   await page.screenshot({ path: `${SCREENS}/dashboard-expiring.png` });
 
   await page.setViewportSize({ width: 390, height: 844 });

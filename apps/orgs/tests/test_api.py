@@ -27,11 +27,13 @@ def test_creating_a_clinic_makes_the_creator_its_admin(client: Client) -> None:
         "name": "Northside Clinic",
         "role": "admin",
     }
-    assert Membership.objects.get(organization=clinic).user == user
+    membership = Membership.objects.get(organization=clinic)
+    assert membership.user == user
+    assert membership.role == Membership.Role.ADMIN
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("name", ["", "   "])
+@pytest.mark.parametrize("name", ["", "   ", "North\u0000side"])
 def test_a_clinic_needs_a_name(client: Client, name: str) -> None:
     client.force_login(UserFactory.create())
 

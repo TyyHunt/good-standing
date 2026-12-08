@@ -84,6 +84,15 @@ def test_the_filter_keeps_one_status_and_the_counts_stay_whole() -> None:
     assert result.counts == {"valid": 2, "expiring": 1, "expired": 1}
 
 
+@pytest.mark.django_db
+def test_the_list_leaves_out_other_clinics_credentials() -> None:
+    membership = MembershipFactory.create()
+    own = credential_in(membership, days_left=10)
+    credential_in(MembershipFactory.create(), days_left=10)
+
+    assert statuses(membership) == {own.pk: "expiring"}
+
+
 def credentials_url(organization_id: int) -> str:
     return f"/api/organizations/{organization_id}/credentials"
 

@@ -24,3 +24,4 @@ class CredentialAdmin(admin.ModelAdmin):
         "expires_on",
     )
     list_select_related = ("staff_member", "credential_type")
+    readonly_fields = ("supersedes",)
