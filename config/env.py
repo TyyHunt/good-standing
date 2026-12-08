@@ -13,6 +13,9 @@ class Env(BaseSettings):
     session_cookie_secure: bool = True
     csrf_cookie_secure: bool = True
     commit_sha: str = "unknown"
+    signup_open: bool = False
+    email_host: str = "localhost"
+    email_port: int = 25
 
 
 env = Env()

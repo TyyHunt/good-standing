@@ -16,7 +16,7 @@ Every version below is the one in a committed lockfile, checked on the date give
 |---|---|---|---|
 | Django | 6.1.4 | 2026-12-07 | Released 2026-12-02 with seven security fixes, two of them high severity, per its release notes and PyPI. |
 | django-ninja | 1.8.0 | 2026-11-24 | Returning a `(status, body)` tuple is deprecated in 1.8. Views return `ninja.Status`. |
-| django-allauth | 65.22.0 | 2026-11-24 | Installed with the `headless` and `mfa` extras. Configured from the accounts work onward. |
+| django-allauth | 65.22.0 | 2026-12-07 | Installed with the `headless` and `mfa` extras; only `allauth`, `allauth.account` and `allauth.headless` are in `INSTALLED_APPS`. It ships no type hints, so mypy follows its source (`follow_untyped_imports`). |
 | psycopg | 3.3.9 | 2026-11-24 | With `psycopg-pool` 3.3.3, enabled through `"OPTIONS": {"pool": True}`. |
 | pydantic-settings | 2.16.3 | 2026-11-24 | Reads an untracked `.env`. Real environment variables take precedence over it. |
 | whitenoise | 6.12.0 | 2026-11-24 | Serves the collected static files with compressed, hashed names. |
@@ -25,7 +25,7 @@ Every version below is the one in a committed lockfile, checked on the date give
 | celery | 5.7.0 | 2026-11-24 | Not used yet. |
 | redis | 8.1.0 | 2026-11-24 | Not used yet. |
 | django-structlog | 11.0.0 | 2026-11-24 | Not used yet. |
-| pytest-django | 4.14.0 | 2026-11-24 | Its metadata lists Django 5.2 and 6.0 only. The suite passes on Django 6.1.3 with warnings as errors. |
+| pytest-django | 4.14.0 | 2026-12-07 | Its metadata lists Django 5.2 and 6.0 only. The suite passes on Django 6.1.4 with warnings as errors. |
 | pytest | 9.2.0 | 2026-11-24 | |
 | pytest-cov | 7.1.0 | 2026-11-24 | |
 | factory-boy | 3.3.3 | 2026-11-24 | Typed and generic, but its top-level module re-exports implicitly, so mypy allows that for `factory` only. |
@@ -64,6 +64,14 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - Orval's fetch client expects the mutator to resolve to `{ data, status, headers }`, and types `data` per documented status. The mutator returns every JSON response this way without throwing, so a documented error such as the 503 from `/api/meta` reaches the page typed. A network failure or a body that is not JSON rejects, and React Query reports it as an error.
 - Orval writes a JSDoc summary for each operation and an inline comment in its query-key helper. The generated files are committed as Orval writes them and are never edited by hand.
 
+## Accounts and mail
+
+- allauth headless serves the browser flows under `/_allauth/browser/v1/`. `HEADLESS_FRONTEND_URLS` holds paths, not full URLs: allauth makes them absolute from the request (`allauth/core/internal/httpkit.py`, `render_url`).
+- `SIGNUP_OPEN` reaches allauth through the account adapter's `is_open_for_signup(request)`. When it returns false, the sign-up endpoint answers 403 and `GET /_allauth/browser/v1/config` reports `is_open_for_signup: false`.
+- allauth's browser views keep Django's CSRF check. Ninja views are exempt from the middleware, and Ninja's cookie auth (`django_auth`) runs the check itself on unsafe methods.
+- Mail goes through `MAILERS["default"]` over SMTP, with `host` and `port` in its `OPTIONS` from `EMAIL_HOST` and `EMAIL_PORT`. Django's test environment swaps every mailer for the in-memory backend, so tests read `mail.outbox`.
+- Mailpit's REST API: `GET /api/v1/messages` lists messages with their recipients and subjects, and `GET /api/v1/message/{ID}` returns one with its plain-text body in `Text`. Checked against v1.34.1.
+
 ## Pages and the content security policy
 
 - django-vite 3.2.0 passes extra tag arguments through as attributes, so `spa.html` puts the request's CSP nonce on every script tag.
@@ -75,6 +83,7 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 | Item | Version | Checked | Notes |
 |---|---|---|---|
 | Python base image | `python:3.14.10-slim-trixie` | 2026-11-24 | |
+| Mailpit | `axllent/mailpit:v1.34.1` | 2026-12-07 | The latest release on GitHub, published 2026-11-30. SMTP on 1025, web UI and REST API on 8025. Compose only. |
 | Node build stage | `node:26.13.1-slim` | 2026-11-24 | Used only to build `frontend/dist`. |
 | uv image | `ghcr.io/astral-sh/uv:0.13.9` | 2026-11-24 | Copies the `uv` binary into the Python stage. |
 | actions/checkout | v7.0.1 | 2026-11-24 | Pinned to `3d3c42e5aac5ba805825da76410c181273ba90b1`. |
