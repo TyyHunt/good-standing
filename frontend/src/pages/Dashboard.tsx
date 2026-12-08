@@ -1,12 +1,15 @@
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { deleteAllauthBrowserV1AuthSession } from "../api/allauth/authentication-current-session/authentication-current-session.ts";
 import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/authenticated/dashboard");
+const LINK =
+  "font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
 
 export function Dashboard() {
   const { me } = route.useRouteContext();
+  const clinic = me.organizations[0];
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
 
@@ -35,6 +38,27 @@ export function Dashboard() {
           {error}
         </p>
       )}
+      <section className="mt-10">
+        {clinic ? (
+          <>
+            <h2 className="text-xl font-semibold">{clinic.name}</h2>
+            <p className="mt-2">
+              <Link to="/staff" className={LINK}>
+                Staff
+              </Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <p>You have no clinic yet.</p>
+            <p className="mt-2">
+              <Link to="/onboarding" className={LINK}>
+                Set up your clinic
+              </Link>
+            </p>
+          </>
+        )}
+      </section>
     </main>
   );
 }
