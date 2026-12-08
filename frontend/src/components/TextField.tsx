@@ -22,7 +22,7 @@ export function TextField({ label, name, error, ...input }: TextFieldProps) {
         {...input}
       />
       {error && (
-        <p id={errorId} className="mt-2 text-sm text-red-700">
+        <p id={errorId} role="alert" className="mt-2 text-sm text-red-700">
           {error}
         </p>
       )}
