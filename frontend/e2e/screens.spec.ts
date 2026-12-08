@@ -18,6 +18,6 @@ test("saves the screens the README shows", async ({ page, request }) => {
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole("link", { name: "Staff" }).click();
-  await expect(page.getByRole("table").getByRole("row").nth(1)).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Job title" })).toBeVisible();
   await page.screenshot({ path: `${SCREENS}/staff.png` });
 });
