@@ -30,7 +30,8 @@ const COLOURS: Record<CredentialStatus, string> = {
 };
 
 function nameOf(row: { identifier: string; credential_type: string; staff_member: string }) {
-  return row.identifier || `${row.credential_type} for ${row.staff_member}`;
+  const name = `${row.credential_type} for ${row.staff_member}`;
+  return row.identifier ? `${name} (${row.identifier})` : name;
 }
 
 export function isCredentialStatus(value: unknown): value is CredentialStatus {

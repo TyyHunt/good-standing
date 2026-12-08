@@ -4,6 +4,8 @@ from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 
+DUPLICATE_EMAIL = "A staff member with this email already exists in this clinic."
+
 
 class StaffMember(models.Model):
     organization = models.ForeignKey(
@@ -21,9 +23,7 @@ class StaffMember(models.Model):
                 Lower("email"),
                 name="staff_member_email_unique",
                 violation_error_code="duplicate_email",
-                violation_error_message=(
-                    "A staff member with this email already exists in this clinic."
-                ),
+                violation_error_message=DUPLICATE_EMAIL,
             ),
         )
 

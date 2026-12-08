@@ -29,7 +29,13 @@ class OrganizationOut(Schema):
 
 @router.post(
     "",
-    response={201: OrganizationOut, 401: ErrorOut, 403: ErrorOut, 422: ErrorsOut},
+    response={
+        201: OrganizationOut,
+        400: ErrorOut,
+        401: ErrorOut,
+        403: ErrorOut,
+        422: ErrorsOut,
+    },
     operation_id="organization_create",
 )
 def organization_create_endpoint(

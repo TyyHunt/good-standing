@@ -107,3 +107,16 @@ test("a refused write says only an admin can add staff", async ({ page, request 
 
   await expect(page.getByRole("alert")).toHaveText("Only an admin of this clinic can do that.");
 });
+
+test("a clinic that is no longer available says so", async ({ page, request }) => {
+  await clinicAdmin(page, request);
+  await page.goto("/staff/new");
+  await expect(page.getByRole("button", { name: "Add staff member" })).toBeEnabled();
+  await page.route("**/api/organizations/*/staff", (route) =>
+    route.fulfill({ status: 404, json: { detail: "Not Found" } }),
+  );
+
+  await addStaff(page, "ana@example.com");
+
+  await expect(page.getByRole("alert")).toHaveText("This clinic is no longer available to you.");
+});

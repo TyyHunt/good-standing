@@ -31,11 +31,16 @@ export function AddStaff() {
       return;
     }
     if (response.status === 201) {
-      await queryClient.invalidateQueries({ queryKey: getStaffListQueryKey(clinic.id) });
       await navigate({ to: "/staff" });
+      await queryClient.invalidateQueries({ queryKey: getStaffListQueryKey(clinic.id) });
       return;
     }
-    if (response.status === 401 || response.status === 404) {
+    if (response.status === 401) {
+      await router.invalidate();
+      return;
+    }
+    if (response.status === 404) {
+      setError("root", { message: "This clinic is no longer available to you." });
       await router.invalidate();
       return;
     }

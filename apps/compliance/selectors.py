@@ -4,7 +4,7 @@ from enum import StrEnum
 
 from django.db.models import Case, CharField, Count, QuerySet, Value, When
 
-from apps.compliance.models import Credential, StaffMember
+from apps.compliance.models import Credential, CredentialType, StaffMember
 from apps.orgs.selectors import membership_for
 from apps.users.models import User
 from config.fetch_modes import selector_fetch_mode
@@ -91,4 +91,10 @@ def credential_list(
             )
             for row in rows
         ],
+    )
+
+
+def credential_type_list() -> QuerySet[CredentialType]:
+    return (
+        CredentialType.objects.all().fetch_mode(selector_fetch_mode()).order_by("name")
     )
