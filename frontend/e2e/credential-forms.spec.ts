@@ -9,7 +9,7 @@ import {
 
 async function tabTo(page: Page, target: Locator, limit = 600): Promise<void> {
   for (let press = 0; press < limit; press += 1) {
-    if (await target.evaluate("element => element === element.ownerDocument.activeElement")) {
+    if (await target.evaluate((element) => element === element.ownerDocument.activeElement)) {
       return;
     }
     await page.keyboard.press("Tab");
@@ -84,8 +84,8 @@ test("an admin adds, edits and renews a credential by keyboard", async ({ page, 
   await page.keyboard.type("Basic Life");
   await page.keyboard.press("Tab");
   await page.keyboard.type(added);
-  await retype(page, page.getByLabel("Issued on"), "01012026");
-  await retype(page, page.getByLabel("Expires on"), "01012028");
+  await retype(page, page.getByLabel("Issued on"), "01012020");
+  await retype(page, page.getByLabel("Expires on"), "01012021");
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL("/dashboard");
