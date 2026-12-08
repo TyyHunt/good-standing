@@ -105,6 +105,11 @@ const dashboardRoute = createRoute({
 const onboardingRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/onboarding",
+  beforeLoad: ({ context }) => {
+    if (context.me.organizations[0]) {
+      throw redirect({ to: "/dashboard" });
+    }
+  },
   component: Onboarding,
 });
 
