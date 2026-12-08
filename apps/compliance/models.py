@@ -17,6 +17,10 @@ class StaffMember(models.Model):
                 models.F("organization"),
                 Lower("email"),
                 name="staff_member_email_unique",
+                violation_error_code="duplicate_email",
+                violation_error_message=(
+                    "A staff member with this email already exists in this clinic."
+                ),
             ),
         )
 

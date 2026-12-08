@@ -100,6 +100,26 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsOut"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -123,6 +143,91 @@
       }
     },
     "/api/organizations/{organization_id}/staff": {
+      "post": {
+        "operationId": "staff_create",
+        "summary": "Staff Create Endpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "title": "Organization Id",
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMemberOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "staff"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffMemberIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      },
       "get": {
         "operationId": "staff_list",
         "summary": "Staff List Endpoint",
@@ -243,6 +348,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorsOut"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -349,6 +464,52 @@
         "title": "ErrorOut",
         "type": "object"
       },
+      "ErrorItemOut": {
+        "properties": {
+          "param": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Param"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "param",
+          "code",
+          "message"
+        ],
+        "title": "ErrorItemOut",
+        "type": "object"
+      },
+      "ErrorsOut": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorItemOut"
+            },
+            "title": "Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "title": "ErrorsOut",
+        "type": "object"
+      },
       "OrganizationIn": {
         "properties": {
           "name": {
@@ -396,6 +557,32 @@
           "is_active"
         ],
         "title": "StaffMemberOut",
+        "type": "object"
+      },
+      "StaffMemberIn": {
+        "properties": {
+          "full_name": {
+            "pattern": "^[^\\x00]*$",
+            "title": "Full Name",
+            "type": "string"
+          },
+          "email": {
+            "pattern": "^[^\\x00]*$",
+            "title": "Email",
+            "type": "string"
+          },
+          "job_title": {
+            "default": "",
+            "pattern": "^[^\\x00]*$",
+            "title": "Job Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email"
+        ],
+        "title": "StaffMemberIn",
         "type": "object"
       },
       "CredentialStatus": {

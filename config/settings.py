@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.users",
     "apps.orgs",
     "apps.compliance",
+    "apps.audit",
 ]
 
 AUTH_USER_MODEL = "users.User"

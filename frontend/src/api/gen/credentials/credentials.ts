@@ -16,7 +16,8 @@ import type {
 import type {
   CredentialListOut,
   CredentialListParams,
-  ErrorOut
+  ErrorOut,
+  ErrorsOut
 } from '../model';
 
 import { apiFetch } from '../../fetcher';
@@ -56,10 +57,15 @@ export type credentialListResponse404 = {
   status: 404
 }
 
+export type credentialListResponse422 = {
+  data: ErrorsOut
+  status: 422
+}
+
 export type credentialListResponseSuccess = (credentialListResponse200) & {
   headers: Headers;
 };
-export type credentialListResponseError = (credentialListResponse401 | credentialListResponse404) & {
+export type credentialListResponseError = (credentialListResponse401 | credentialListResponse404 | credentialListResponse422) & {
   headers: Headers;
 };
 
@@ -108,7 +114,7 @@ export const getCredentialListQueryKey = (organizationId: number,
     }
 
 
-export const getCredentialListQueryOptions = <TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut>(organizationId: number,
+export const getCredentialListQueryOptions = <TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut | ErrorsOut>(organizationId: number,
     params?: CredentialListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof credentialList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
@@ -128,11 +134,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type CredentialListQueryResult = NonNullable<Awaited<ReturnType<typeof credentialList>>>
-export type CredentialListQueryError = ErrorOut
+export type CredentialListQueryError = ErrorOut | ErrorsOut
 
 
 /** @summary Credential List Endpoint */
-export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut>(
+export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number,
     params: undefined |  CredentialListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof credentialList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -144,7 +150,7 @@ export function useCredentialList<TData = Awaited<ReturnType<typeof credentialLi
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Credential List Endpoint */
-export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut>(
+export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number,
     params?: CredentialListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof credentialList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -156,13 +162,13 @@ export function useCredentialList<TData = Awaited<ReturnType<typeof credentialLi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Credential List Endpoint */
-export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut>(
+export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number,
     params?: CredentialListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof credentialList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Credential List Endpoint */
-export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut>(
+export function useCredentialList<TData = Awaited<ReturnType<typeof credentialList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number,
     params?: CredentialListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof credentialList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
