@@ -51,3 +51,12 @@ def test_the_admin_lists_audit_events_but_cannot_change_them(
 ) -> None:
     assert admin_client.get("/admin/audit/auditevent/").status_code == 200
     assert admin_client.get("/admin/audit/auditevent/add/").status_code == 403
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("model", ["staffmember", "credential"])
+def test_the_admin_cannot_add_staff_or_credentials(
+    admin_client: Client, model: str
+) -> None:
+    assert admin_client.get(f"/admin/compliance/{model}/").status_code == 200
+    assert admin_client.get(f"/admin/compliance/{model}/add/").status_code == 403
