@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!src/api/gen"]
+    "includes": ["**", "!src/api/gen", "!src/api/allauth"]
   },
   "formatter": {
     "enabled": true,

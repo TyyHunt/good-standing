@@ -1,4 +1,4 @@
-exclude: ^(schema\.json|frontend/src/api/gen/)
+exclude: ^(schema\.json|allauth-schema\.json|frontend/src/api/gen/|frontend/src/api/allauth/)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

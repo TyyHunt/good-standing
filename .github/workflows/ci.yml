@@ -158,6 +158,10 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ github.sha }}
         run: npx playwright test --grep @smoke
+      - name: End-to-end tests
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+        working-directory: frontend
+        run: npx playwright test --grep-invert @smoke
       - name: Stack logs
         if: ${{ failure() }}
         run: docker compose logs --no-color

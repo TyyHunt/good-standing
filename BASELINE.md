@@ -21,12 +21,14 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 
 ## CI
 
-Measured on GitHub's `ubuntu-24.04` runner, run 45349426372.
+Measured on GitHub's `ubuntu-24.04` runner, run 48112777238, with the sign-up journey in the smoke tests.
 
 | Measure | Value | How | Date |
 |---|---|---|---|
-| `image-smoke` wall time | 103 s | The job's last step | 2026-11-24 |
-| Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-11-24 |
+| `image-smoke` wall time | 91 s | The job's last step | 2026-12-08 |
+| Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-08 |
+
+`playwright install --with-deps` fetches system packages from Ubuntu's mirror on every run. It took 27 s here, and 515 to 1003 s on three runs the same day when the mirror served 46 kB/s.
 
 ## Page timings, local image
 

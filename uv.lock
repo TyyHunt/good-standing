@@ -433,6 +433,9 @@ wheels = [
 headless = [
     { name = "pyjwt", extra = ["crypto"] },
 ]
+headless-spec = [
+    { name = "pyyaml" },
+]
 mfa = [
     { name = "fido2" },
     { name = "qrcode" },
@@ -576,7 +579,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "celery" },
     { name = "django" },
-    { name = "django-allauth", extra = ["headless", "mfa"] },
+    { name = "django-allauth", extra = ["headless", "headless-spec", "mfa"] },
     { name = "django-ninja" },
     { name = "django-structlog" },
     { name = "django-vite" },
@@ -603,7 +606,7 @@ dev = [
 requires-dist = [
     { name = "celery", specifier = ">=5.7.0" },
     { name = "django", specifier = "==6.1.4" },
-    { name = "django-allauth", extras = ["headless", "mfa"], specifier = "==65.22.0" },
+    { name = "django-allauth", extras = ["headless", "headless-spec", "mfa"], specifier = "==65.22.0" },
     { name = "django-ninja", specifier = "==1.8.0" },
     { name = "django-structlog", specifier = ">=11.0.0" },
     { name = "django-vite", specifier = ">=3.2.0" },

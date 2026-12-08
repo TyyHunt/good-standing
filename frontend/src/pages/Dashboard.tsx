@@ -1,0 +1,40 @@
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { deleteAllauthBrowserV1AuthSession } from "../api/allauth/authentication-current-session/authentication-current-session.ts";
+import { UNREACHABLE } from "../serverErrors.ts";
+
+const route = getRouteApi("/authenticated/dashboard");
+
+export function Dashboard() {
+  const { me } = route.useRouteContext();
+  const navigate = useNavigate();
+  const [error, setError] = useState<string>();
+
+  async function logOut() {
+    const response = await deleteAllauthBrowserV1AuthSession().catch(() => undefined);
+    if (!response) {
+      setError(UNREACHABLE);
+      return;
+    }
+    await navigate({ to: "/account/login" });
+  }
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-16 text-slate-900">
+      <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
+      <p className="mt-2 text-slate-700">Signed in as {me.email}</p>
+      <button
+        type="button"
+        onClick={() => void logOut()}
+        className="mt-6 rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      >
+        Log out
+      </button>
+      {error && (
+        <p role="alert" className="mt-4 text-red-700">
+          {error}
+        </p>
+      )}
+    </main>
+  );
+}

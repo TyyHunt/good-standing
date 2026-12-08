@@ -16,7 +16,8 @@ Every version below is the one in a committed lockfile, checked on the date give
 |---|---|---|---|
 | Django | 6.1.4 | 2026-12-07 | Released 2026-12-02 with seven security fixes, two of them high severity, per its release notes and PyPI. |
 | django-ninja | 1.8.0 | 2026-11-24 | Returning a `(status, body)` tuple is deprecated in 1.8. Views return `ninja.Status`. |
-| django-allauth | 65.22.0 | 2026-12-07 | Installed with the `headless` and `mfa` extras; only `allauth`, `allauth.account` and `allauth.headless` are in `INSTALLED_APPS`. It ships no type hints, so mypy follows its source (`follow_untyped_imports`). |
+| django-allauth | 65.22.0 | 2026-12-07 | Installed with the `headless`, `headless-spec` and `mfa` extras; only `allauth`, `allauth.account` and `allauth.headless` are in `INSTALLED_APPS`. It ships no type hints, so mypy follows its source (`follow_untyped_imports`). |
+| PyYAML | 6.0.3 | 2026-12-07 | Through allauth's `headless-spec` extra. allauth's specification views import it. |
 | psycopg | 3.3.9 | 2026-11-24 | With `psycopg-pool` 3.3.3, enabled through `"OPTIONS": {"pool": True}`. |
 | pydantic-settings | 2.16.3 | 2026-11-24 | Reads an untracked `.env`. Real environment variables take precedence over it. |
 | whitenoise | 6.12.0 | 2026-11-24 | Serves the collected static files with compressed, hashed names. |
@@ -49,12 +50,15 @@ Every version below is the one in a committed lockfile, checked on the date give
 | TypeScript | 7.0.2 | 2026-11-24 | `tsc -b` passes with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `verbatimModuleSyntax`, the generated client included. |
 | React and React DOM | 19.3.1 | 2026-11-24 | |
 | @tanstack/react-query | 5.108.4 | 2026-11-24 | |
+| @tanstack/react-router | 1.171.0 | 2026-12-07 | Routes defined in code, with no file-based routing plugin. The router's major version is 1; only TanStack Query is on 5. It has no focus handling of its own, so `src/RouteAnnouncer.tsx` moves focus to the page heading on each navigation. |
+| react-hook-form | 7.93.0 | 2026-12-07 | No schema resolver. The server validates, and its errors go beside their fields through `setError`. |
 | Vite | 8.3.8 | 2026-11-24 | With `@vitejs/plugin-react` 6.3.0. `build.rolldownOptions.input` names the entry, and the manifest is written to `dist/manifest.json`. |
 | Orval | 8.49.0 | 2026-11-24 | React Query hooks over `fetch`, through the mutator in `src/api/fetcher.ts`. |
 | Tailwind CSS | 4.3.5 | 2026-11-24 | Through `@tailwindcss/vite` 4.3.5. |
 | Biome | 2.6.8 | 2026-11-24 | Formats and lints everything except the generated client. |
 | Vitest | 5.1.1 | 2026-11-24 | Reads `vite.config.ts`. Runs `src/**/*.test.ts(x)` only. |
-| Playwright | 1.65.1 | 2026-11-24 | Chromium. Tests live in `frontend/e2e`. |
+| Playwright | 1.65.1 | 2026-11-24 | Chromium. Tests live in `frontend/e2e`. `image-smoke` runs the `@smoke` tests, then every other test, against the built image. |
+| @axe-core/playwright | 4.14.1 | 2026-12-07 | Scans with the tags `wcag2a`, `wcag2aa`, `wcag21a` and `wcag21aa`. |
 
 TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biome, Vitest, Vite and Orval run on the same sources without errors. Node runs `scripts/check-bundle.ts` directly by stripping its types.
 
@@ -62,6 +66,7 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 
 - `make schema` writes `schema.json` from Django Ninja. `make client` regenerates `frontend/src/api/gen` from it. `make check-contract` runs both and fails on any difference from the committed files, untracked ones included.
 - Orval's fetch client expects the mutator to resolve to `{ data, status, headers }`, and types `data` per documented status. The mutator returns every JSON response this way without throwing, so a documented error such as the 503 from `/api/meta` reaches the page typed. A network failure or a body that is not JSON rejects, and React Query reports it as an error.
+- allauth's half: `HEADLESS_SERVE_SPECIFICATION` serves allauth's OpenAPI specification at `/_allauth/openapi.json`, trimmed to the settings in use and to the `browser` client. `make schema` writes it to `allauth-schema.json` with `manage.py export_allauth_schema`, and Orval generates `frontend/src/api/allauth` from it, through the same mutator. `input.filters.tags` limits the output to the tags the app calls. The specification has no `operationId`s, so the generated names come from the method and path. Orval warns that `OptionalTimestamp` puts `nullable` beside a `$ref`, and reads it as that type or `null`.
 - Orval writes a JSDoc summary for each operation and an inline comment in its query-key helper. The generated files are committed as Orval writes them and are never edited by hand.
 
 ## Accounts and mail
@@ -70,6 +75,11 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - `SIGNUP_OPEN` reaches allauth through the account adapter's `is_open_for_signup(request)`. When it returns false, the sign-up endpoint answers 403 and `GET /_allauth/browser/v1/config` reports `is_open_for_signup: false`.
 - allauth's browser views keep Django's CSRF check. Ninja views are exempt from the middleware, and Ninja's cookie auth (`django_auth`) runs the check itself on unsafe methods.
 - Mail goes through `MAILERS["default"]` over SMTP, with `host` and `port` in its `OPTIONS` from `EMAIL_HOST` and `EMAIL_PORT`. Django's test environment swaps every mailer for the in-memory backend, so tests read `mail.outbox`.
+- allauth 65.22.0 defaults `ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION` to `False`; the app sets it to `True`. allauth then signs in on confirmation only while the account that signed up is still in the session (`login_on_verification` in `allauth/account/internal/flows/email_verification.py`). A link opened in another browser verifies the address and answers 401.
+- A confirmation key is signed and resolves only to an unverified address (`EmailConfirmationHMAC.from_key`), so a used link and one older than `ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS` (default 3) get the same 400, `invalid_or_expired_key`.
+- A password reset request answers 200 whether or not an account uses the address, so the screen cannot reveal which addresses have accounts. A reset key is checked with `X-Password-Reset-Key` on `GET /_allauth/browser/v1/auth/password/reset`. It comes from allauth's subclass of Django's `PasswordResetTokenGenerator`, so it expires after `PASSWORD_RESET_TIMEOUT` (default three days) and stops working once the password changes: a used key gets 400, `invalid_password_reset`. `ACCOUNT_LOGIN_ON_PASSWORD_RESET` stays at its default, `False`, so a reset answers 401 and the user logs in with the new password.
+- allauth sends one verification mail per address every three minutes (the `confirm_email` rate limit), counted in Django's cache. The test suite clears the cache after each test, so one test's mail does not silence the next.
+- The app shell sets the `csrftoken` cookie through `ensure_csrf_cookie`, so the first login request can carry the token.
 - Mailpit's REST API: `GET /api/v1/messages` lists messages with their recipients and subjects, and `GET /api/v1/message/{ID}` returns one with its plain-text body in `Text`. Checked against v1.34.1.
 
 ## Pages and the content security policy

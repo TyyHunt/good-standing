@@ -27,3 +27,9 @@ def test_spa_leaves_server_paths_alone(client: Client, path: str) -> None:
     response = client.get(path)
 
     assert response.status_code == 404
+
+
+def test_spa_sets_the_csrf_cookie(client: Client) -> None:
+    response = client.get("/account/login")
+
+    assert "csrftoken" in response.cookies
