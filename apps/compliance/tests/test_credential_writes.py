@@ -188,7 +188,7 @@ def test_an_expiry_before_issue_is_refused(client: Client) -> None:
     assert response.status_code == 422
     assert response.json()["errors"] == [
         {
-            "param": None,
+            "param": "expires_on",
             "code": "expires_before_issue",
             "message": "The expiry date must come after the issue date.",
         }
