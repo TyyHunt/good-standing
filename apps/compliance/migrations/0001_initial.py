@@ -79,11 +79,11 @@ class Migration(migrations.Migration):
                 ("expires_on", models.DateField()),
                 (
                     "supersedes",
-                    models.ForeignKey(
+                    models.OneToOneField(
                         blank=True,
                         null=True,
                         on_delete=django.db.models.deletion.PROTECT,
-                        related_name="successors",
+                        related_name="superseded_by",
                         to="compliance.credential",
                     ),
                 ),

@@ -46,12 +46,12 @@ class Credential(models.Model):
     identifier = models.CharField(max_length=100, blank=True)
     issued_on = models.DateField()
     expires_on = models.DateField()
-    supersedes = models.ForeignKey(
+    supersedes = models.OneToOneField(
         "self",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
-        related_name="successors",
+        related_name="superseded_by",
     )
 
     class Meta:
