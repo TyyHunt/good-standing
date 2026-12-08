@@ -1,6 +1,8 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import type { ErrorResponseErrorsItem } from "./api/allauth/model/errorResponseErrorsItem.ts";
 
+export const UNREACHABLE = "Could not reach the server. Try again.";
+
 export function showServerErrors<Fields extends FieldValues>(
   setError: UseFormSetError<Fields>,
   fields: readonly Path<Fields>[],

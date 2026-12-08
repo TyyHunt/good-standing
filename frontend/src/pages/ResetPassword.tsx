@@ -2,7 +2,7 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthPasswordReset } from "../api/allauth/authentication-password-reset/authentication-password-reset.ts";
 import { TextField } from "../components/TextField.tsx";
-import { showServerErrors } from "../serverErrors.ts";
+import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/account/password/reset/key/$key");
 
@@ -24,7 +24,7 @@ export function ResetPassword() {
       () => undefined,
     );
     if (!response) {
-      setError("root", { message: "Could not reach the server. Try again." });
+      setError("root", { message: UNREACHABLE });
       return;
     }
     if (response.status === 400) {

@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthEmailVerify } from "../api/allauth/authentication-account/authentication-account.ts";
+import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/account/verify-email/$key");
 
@@ -18,7 +19,7 @@ export function VerifyEmail() {
   const onSubmit = handleSubmit(async () => {
     const response = await postAllauthBrowserV1AuthEmailVerify({ key }).catch(() => undefined);
     if (!response) {
-      setError("root", { message: "Could not reach the server. Try again." });
+      setError("root", { message: UNREACHABLE });
       return;
     }
     if (response.status === 200) {

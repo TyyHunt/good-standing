@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthPasswordRequest } from "../api/allauth/authentication-password-reset/authentication-password-reset.ts";
 import { TextField } from "../components/TextField.tsx";
-import { showServerErrors } from "../serverErrors.ts";
+import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
 type RequestFields = { email: string };
@@ -21,7 +21,7 @@ export function RequestPasswordReset() {
     setSent(false);
     const response = await postAllauthBrowserV1AuthPasswordRequest(fields).catch(() => undefined);
     if (!response) {
-      setError("root", { message: "Could not reach the server. Try again." });
+      setError("root", { message: UNREACHABLE });
       return;
     }
     if (response.status === 200) {
