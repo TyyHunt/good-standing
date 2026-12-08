@@ -5,12 +5,15 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
+import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configuration.ts";
 import { meRead } from "./api/gen/accounts/accounts.ts";
+import { CheckEmail } from "./pages/CheckEmail.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
 import { NotFound } from "./pages/NotFound.tsx";
 import { RouteError } from "./pages/RouteError.tsx";
+import { Signup } from "./pages/Signup.tsx";
 import { RouteAnnouncer } from "./RouteAnnouncer.tsx";
 import { safeRedirect } from "./safeRedirect.ts";
 
@@ -35,6 +38,19 @@ const loginRoute = createRoute({
   component: Login,
 });
 
+const signupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/signup",
+  loader: () => getAllauthBrowserV1Config(),
+  component: Signup,
+});
+
+const checkEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/account/verify-email",
+  component: CheckEmail,
+});
+
 const authenticatedRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "authenticated",
@@ -56,6 +72,8 @@ const dashboardRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   homeRoute,
   loginRoute,
+  signupRoute,
+  checkEmailRoute,
   authenticatedRoute.addChildren([dashboardRoute]),
 ]);
 
