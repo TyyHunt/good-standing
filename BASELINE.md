@@ -6,8 +6,8 @@ Measured numbers for the budgets the project holds, and for the build itself. A 
 
 | Budget | Ceiling | Measured | How | Date |
 |---|---|---|---|---|
-| Entry JavaScript, gzip | 200 kB | 122.6 kB | `npm run bundle`, which fails CI over the ceiling | 2026-12-08 |
-| Entry CSS, gzip | 30 kB | 3.1 kB | `npm run bundle` | 2026-12-08 |
+| Entry JavaScript, gzip | 200 kB | 124.5 kB | `npm run bundle`, which fails CI over the ceiling | 2026-12-08 |
+| Entry CSS, gzip | 30 kB | 3.2 kB | `npm run bundle` | 2026-12-08 |
 
 ## Image
 
