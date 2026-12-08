@@ -54,11 +54,18 @@ export async function signUp(request: APIRequestContext, email: string): Promise
   expect(await post(request, "/auth/signup", { email, password: PASSWORD })).toBe(401);
 }
 
-export async function verifiedAccount(request: APIRequestContext, email: string): Promise<void> {
+export async function verifiedAccount(request: APIRequestContext, email: string): Promise<string> {
   await signUp(request, email);
   const link = await emailedLink(request, email);
   const key = decodeURIComponent(link.split("/").at(-1) ?? "");
-  expect(await post(request, "/auth/email/verify", { key })).toBe(401);
+  expect(await post(request, "/auth/email/verify", { key })).toBe(200);
+  return link;
+}
+
+export async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Log in" }).click();
 }
 
 export async function expectNoAxeViolations(page: Page): Promise<void> {

@@ -1,17 +1,12 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   expectNoAxeViolations,
+  logIn,
   PASSWORD,
   signUp,
   uniqueEmail,
   verifiedAccount,
 } from "./accounts.ts";
-
-async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
-}
 
 test("a wrong password shows the server's message beside the password field", async ({
   page,
