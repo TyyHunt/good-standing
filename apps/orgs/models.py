@@ -29,6 +29,10 @@ class Membership(models.Model):
                 fields=("user", "organization"),
                 name="membership_user_organization_unique",
             ),
+            models.CheckConstraint(
+                condition=models.Q(role__in=("admin", "viewer")),
+                name="membership_role_valid",
+            ),
         )
 
     def __str__(self) -> str:
