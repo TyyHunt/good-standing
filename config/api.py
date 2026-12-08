@@ -6,6 +6,9 @@ from django.http import HttpRequest
 from ninja import NinjaAPI, Schema, Status
 from ninja.security import django_auth
 
+from apps.orgs.api import router as organizations_router
+from config.schemas import ErrorOut
+
 api = NinjaAPI(
     title="Good Standing", version="1.0.0", urls_namespace="api", auth=django_auth
 )
@@ -45,10 +48,6 @@ class MeOut(Schema):
     email: str
 
 
-class ErrorOut(Schema):
-    detail: str
-
-
 @api.get(
     "/me",
     response={200: MeOut, 401: ErrorOut},
@@ -57,3 +56,6 @@ class ErrorOut(Schema):
 )
 def me_read(request: HttpRequest) -> MeOut:
     return MeOut.model_validate(request.user, from_attributes=True)
+
+
+api.add_router("/organizations", organizations_router)

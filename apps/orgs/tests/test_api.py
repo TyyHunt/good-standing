@@ -48,7 +48,7 @@ def test_a_failed_membership_leaves_no_clinic() -> None:
     user = UserFactory.create()
 
     with (
-        mock.patch.object(Membership.objects, "create", side_effect=DatabaseError),
+        mock.patch.object(Membership, "save", side_effect=DatabaseError),
         pytest.raises(DatabaseError),
     ):
         organization_create(actor=user, name="Northside Clinic")
