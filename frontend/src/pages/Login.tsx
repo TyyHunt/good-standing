@@ -1,8 +1,8 @@
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthLogin } from "../api/allauth/authentication-account/authentication-account.ts";
 import { TextField } from "../components/TextField.tsx";
-import { showServerErrors } from "../serverErrors.ts";
+import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
 const route = getRouteApi("/account/login");
@@ -23,7 +23,7 @@ export function Login() {
   const onSubmit = handleSubmit(async (fields) => {
     const response = await postAllauthBrowserV1AuthLogin(fields).catch(() => undefined);
     if (!response) {
-      setError("root", { message: "Could not reach the server. Try again." });
+      setError("root", { message: UNREACHABLE });
       return;
     }
     if (response.status === 200 || response.status === 409) {
@@ -78,6 +78,14 @@ export function Login() {
           Log in
         </button>
       </form>
+      <p className="mt-6">
+        <Link
+          to="/account/password/reset"
+          className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          Forgot your password?
+        </Link>
+      </p>
     </main>
   );
 }

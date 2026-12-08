@@ -2,7 +2,7 @@ import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-route
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthSignup } from "../api/allauth/authentication-account/authentication-account.ts";
 import { TextField } from "../components/TextField.tsx";
-import { showServerErrors } from "../serverErrors.ts";
+import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
 const route = getRouteApi("/account/signup");
@@ -24,7 +24,7 @@ export function Signup() {
   const onSubmit = handleSubmit(async (fields) => {
     const response = await postAllauthBrowserV1AuthSignup(fields).catch(() => undefined);
     if (!response) {
-      setError("root", { message: "Could not reach the server. Try again." });
+      setError("root", { message: UNREACHABLE });
       return;
     }
     if (response.status === 401) {

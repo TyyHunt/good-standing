@@ -30,22 +30,29 @@ async function post(request: APIRequestContext, path: string, data: object): Pro
 
 type MailpitMessage = { ID: string; To: { Address: string }[] };
 
-export async function emailedLink(request: APIRequestContext, email: string): Promise<string> {
-  let id: string | undefined;
+export async function emailedLink(
+  request: APIRequestContext,
+  email: string,
+  path = "/account/verify-email/",
+): Promise<string> {
+  let link: string | undefined;
   await expect
     .poll(async () => {
       const response = await request.get(`${MAILPIT_URL}/api/v1/messages`);
       const { messages } = (await response.json()) as { messages: MailpitMessage[] };
-      id = messages.find((message) => message.To.some((to) => to.Address === email))?.ID;
-      return id;
+      for (const message of messages.filter((m) => m.To.some((to) => to.Address === email))) {
+        const detail = await request.get(`${MAILPIT_URL}/api/v1/message/${message.ID}`);
+        const { Text } = (await detail.json()) as { Text: string };
+        link = Text.match(/https?:\/\/\S+/g)?.find((url) => new URL(url).pathname.startsWith(path));
+        if (link) {
+          return link;
+        }
+      }
+      return link;
     })
     .toBeDefined();
-
-  const response = await request.get(`${MAILPIT_URL}/api/v1/message/${id}`);
-  const { Text } = (await response.json()) as { Text: string };
-  const link = Text.match(/https?:\/\/\S+/)?.[0];
   if (!link) {
-    throw new Error(`The message to ${email} has no link.`);
+    throw new Error(`No message to ${email} has a link to ${path}.`);
   }
   return link;
 }
@@ -60,6 +67,23 @@ export async function verifiedAccount(request: APIRequestContext, email: string)
   const key = decodeURIComponent(link.split("/").at(-1) ?? "");
   expect(await post(request, "/auth/email/verify", { key })).toBe(200);
   return link;
+}
+
+export async function requestPasswordReset(
+  request: APIRequestContext,
+  email: string,
+): Promise<string> {
+  expect(await post(request, "/auth/password/request", { email })).toBe(200);
+  return emailedLink(request, email, "/account/password/reset/key/");
+}
+
+export async function resetPassword(
+  request: APIRequestContext,
+  link: string,
+  password: string,
+): Promise<void> {
+  const key = link.split("/").at(-1) ?? "";
+  expect(await post(request, "/auth/password/reset", { key, password })).toBe(401);
 }
 
 export async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {

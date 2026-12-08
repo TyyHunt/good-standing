@@ -1,6 +1,7 @@
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { deleteAllauthBrowserV1AuthSession } from "../api/allauth/authentication-current-session/authentication-current-session.ts";
+import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/authenticated/dashboard");
 
@@ -12,7 +13,7 @@ export function Dashboard() {
   async function logOut() {
     const response = await deleteAllauthBrowserV1AuthSession().catch(() => undefined);
     if (!response) {
-      setError("Could not reach the server. Try again.");
+      setError(UNREACHABLE);
       return;
     }
     await navigate({ to: "/account/login" });

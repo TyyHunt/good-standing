@@ -20,7 +20,12 @@ export default defineConfig({
     input: {
       target: "../allauth-schema.json",
       filters: {
-        tags: ["Authentication: Account", "Authentication: Current Session", "Configuration"],
+        tags: [
+          "Authentication: Account",
+          "Authentication: Current Session",
+          "Authentication: Password Reset",
+          "Configuration",
+        ],
       },
     },
     output: {
