@@ -4,7 +4,7 @@ import type { StaffMemberOut } from "../api/gen/model/staffMemberOut.ts";
 import { useStaffList } from "../api/gen/staff/staff.ts";
 import { BUTTON, LINK } from "../classes.ts";
 
-const route = getRouteApi("/authenticated/staff");
+const route = getRouteApi("/authenticated/clinic/staff");
 
 export function Staff() {
   const { clinic } = route.useRouteContext();
@@ -16,6 +16,11 @@ export function Staff() {
       <p className="mt-4">
         <Link to="/dashboard" className={LINK}>
           Back to the dashboard
+        </Link>
+      </p>
+      <p className="mt-2">
+        <Link to="/staff/new" className={LINK}>
+          Add a staff member
         </Link>
       </p>
       <StaffTable clinicId={clinic.id} clinicName={clinic.name} />
