@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class StaffMember(models.Model):
@@ -9,6 +10,15 @@ class StaffMember(models.Model):
     email = models.EmailField()
     job_title = models.CharField(max_length=200, blank=True)
     is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                models.F("organization"),
+                Lower("email"),
+                name="staff_member_email_unique",
+            ),
+        )
 
     def __str__(self) -> str:
         return self.full_name
