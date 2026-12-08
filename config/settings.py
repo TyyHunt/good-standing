@@ -11,6 +11,7 @@ SECRET_KEY = env.secret_key
 DEBUG = env.debug
 ALLOWED_HOSTS = env.allowed_hosts
 COMMIT_SHA = env.commit_sha
+SIGNUP_OPEN = env.signup_open
 
 SECURE_SSL_REDIRECT = env.secure_ssl_redirect
 SESSION_COOKIE_SECURE = env.session_cookie_secure
@@ -41,6 +42,7 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
+ACCOUNT_ADAPTER = "apps.users.adapter.AccountAdapter"
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"

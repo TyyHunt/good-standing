@@ -13,6 +13,7 @@ class Env(BaseSettings):
     session_cookie_secure: bool = True
     csrf_cookie_secure: bool = True
     commit_sha: str = "unknown"
+    signup_open: bool = False
 
 
 env = Env()
