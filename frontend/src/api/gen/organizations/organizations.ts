@@ -47,6 +47,11 @@ export type organizationCreateResponse201 = {
   status: 201
 }
 
+export type organizationCreateResponse400 = {
+  data: ErrorOut
+  status: 400
+}
+
 export type organizationCreateResponse401 = {
   data: ErrorOut
   status: 401
@@ -65,7 +70,7 @@ export type organizationCreateResponse422 = {
 export type organizationCreateResponseSuccess = (organizationCreateResponse201) & {
   headers: Headers;
 };
-export type organizationCreateResponseError = (organizationCreateResponse401 | organizationCreateResponse403 | organizationCreateResponse422) & {
+export type organizationCreateResponseError = (organizationCreateResponse400 | organizationCreateResponse401 | organizationCreateResponse403 | organizationCreateResponse422) & {
   headers: Headers;
 };
 

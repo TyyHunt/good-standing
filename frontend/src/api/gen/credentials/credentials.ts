@@ -218,6 +218,11 @@ export type credentialCreateResponse201 = {
   status: 201
 }
 
+export type credentialCreateResponse400 = {
+  data: ErrorOut
+  status: 400
+}
+
 export type credentialCreateResponse401 = {
   data: ErrorOut
   status: 401
@@ -241,7 +246,7 @@ export type credentialCreateResponse422 = {
 export type credentialCreateResponseSuccess = (credentialCreateResponse201) & {
   headers: Headers;
 };
-export type credentialCreateResponseError = (credentialCreateResponse401 | credentialCreateResponse403 | credentialCreateResponse404 | credentialCreateResponse422) & {
+export type credentialCreateResponseError = (credentialCreateResponse400 | credentialCreateResponse401 | credentialCreateResponse403 | credentialCreateResponse404 | credentialCreateResponse422) & {
   headers: Headers;
 };
 
@@ -324,6 +329,11 @@ export const useCredentialCreate = <TError = ErrorOut | ErrorsOut,
   status: 200
 }
 
+export type credentialUpdateResponse400 = {
+  data: ErrorOut
+  status: 400
+}
+
 export type credentialUpdateResponse401 = {
   data: ErrorOut
   status: 401
@@ -347,7 +357,7 @@ export type credentialUpdateResponse422 = {
 export type credentialUpdateResponseSuccess = (credentialUpdateResponse200) & {
   headers: Headers;
 };
-export type credentialUpdateResponseError = (credentialUpdateResponse401 | credentialUpdateResponse403 | credentialUpdateResponse404 | credentialUpdateResponse422) & {
+export type credentialUpdateResponseError = (credentialUpdateResponse400 | credentialUpdateResponse401 | credentialUpdateResponse403 | credentialUpdateResponse404 | credentialUpdateResponse422) & {
   headers: Headers;
 };
 
@@ -432,6 +442,11 @@ export const useCredentialUpdate = <TError = ErrorOut | ErrorsOut,
   status: 201
 }
 
+export type credentialRenewResponse400 = {
+  data: ErrorOut
+  status: 400
+}
+
 export type credentialRenewResponse401 = {
   data: ErrorOut
   status: 401
@@ -460,7 +475,7 @@ export type credentialRenewResponse422 = {
 export type credentialRenewResponseSuccess = (credentialRenewResponse201) & {
   headers: Headers;
 };
-export type credentialRenewResponseError = (credentialRenewResponse401 | credentialRenewResponse403 | credentialRenewResponse404 | credentialRenewResponse409 | credentialRenewResponse422) & {
+export type credentialRenewResponseError = (credentialRenewResponse400 | credentialRenewResponse401 | credentialRenewResponse403 | credentialRenewResponse404 | credentialRenewResponse409 | credentialRenewResponse422) & {
   headers: Headers;
 };
 

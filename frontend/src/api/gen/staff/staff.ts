@@ -71,6 +71,11 @@ export type staffCreateResponse201 = {
   status: 201
 }
 
+export type staffCreateResponse400 = {
+  data: ErrorOut
+  status: 400
+}
+
 export type staffCreateResponse401 = {
   data: ErrorOut
   status: 401
@@ -94,7 +99,7 @@ export type staffCreateResponse422 = {
 export type staffCreateResponseSuccess = (staffCreateResponse201) & {
   headers: Headers;
 };
-export type staffCreateResponseError = (staffCreateResponse401 | staffCreateResponse403 | staffCreateResponse404 | staffCreateResponse422) & {
+export type staffCreateResponseError = (staffCreateResponse400 | staffCreateResponse401 | staffCreateResponse403 | staffCreateResponse404 | staffCreateResponse422) & {
   headers: Headers;
 };
 
@@ -187,10 +192,15 @@ export type staffListResponse404 = {
   status: 404
 }
 
+export type staffListResponse422 = {
+  data: ErrorsOut
+  status: 422
+}
+
 export type staffListResponseSuccess = (staffListResponse200) & {
   headers: Headers;
 };
-export type staffListResponseError = (staffListResponse401 | staffListResponse404) & {
+export type staffListResponseError = (staffListResponse401 | staffListResponse404 | staffListResponse422) & {
   headers: Headers;
 };
 
@@ -229,7 +239,7 @@ export const getStaffListQueryKey = (organizationId: number,) => {
     }
 
 
-export const getStaffListQueryOptions = <TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut>(organizationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getStaffListQueryOptions = <TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut | ErrorsOut>(organizationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -248,11 +258,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type StaffListQueryResult = NonNullable<Awaited<ReturnType<typeof staffList>>>
-export type StaffListQueryError = ErrorOut
+export type StaffListQueryError = ErrorOut | ErrorsOut
 
 
 /** @summary Staff List Endpoint */
-export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut>(
+export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof staffList>>,
@@ -263,7 +273,7 @@ export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TErr
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Staff List Endpoint */
-export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut>(
+export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof staffList>>,
@@ -274,12 +284,12 @@ export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TErr
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Staff List Endpoint */
-export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut>(
+export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Staff List Endpoint */
-export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut>(
+export function useStaffList<TData = Awaited<ReturnType<typeof staffList>>, TError = ErrorOut | ErrorsOut>(
  organizationId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
