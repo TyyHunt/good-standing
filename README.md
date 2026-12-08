@@ -16,7 +16,7 @@ cd good-standing
 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
 ```
 
-Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered.
+Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered. Mail the app sends, such as a sign-up's verification link, lands in Mailpit at http://localhost:8025.
 
 ## What is proven, and where
 
@@ -25,7 +25,9 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | The built image serves the commit it was built from, and the page loads with no console errors under its content security policy | [frontend/e2e/meta.spec.ts](frontend/e2e/meta.spec.ts) | `image-smoke` |
 | `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
-| Accounts use the custom user model from the first migration | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| Accounts use the custom user model from the first migration, with one account per email address in any letter case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
+| Login refuses a request without the CSRF token, and sign-up mails a verification link, or is refused while sign-up is closed | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
 | The typed client matches the server's schema, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
 | Entry JavaScript stays at or under 200 kB gzip and CSS at or under 30 kB | [frontend/scripts/check-bundle.ts](frontend/scripts/check-bundle.ts) | `frontend` |
@@ -42,7 +44,7 @@ Postgres runs in compose. Django and Vite run on your machine with Python 3.14 t
 
 ```sh
 cp .env.example .env
-docker compose up -d db
+docker compose up -d db mailpit
 uv sync
 uv run python manage.py migrate
 uv run python manage.py runserver
@@ -56,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:8000. Vite serves the scripts with hot reload.
+Open http://localhost:8000. Vite serves the scripts with hot reload, and Mailpit shows sent mail at http://localhost:8025.
 
 Checks, as CI runs them:
 
@@ -70,7 +72,7 @@ After an API change, run `make client` and commit the regenerated `schema.json` 
 
 ## If it does not start
 
-- **Port 8000 or 5432 is in use.** Stop the other process. For the database, set `POSTGRES_PORT` in `.env` and change the port in `DATABASE_URL` to match.
+- **Port 8000, 5432, 8025 or 1025 is in use.** Stop the other process. For the database, set `POSTGRES_PORT` in `.env` and change the port in `DATABASE_URL` to match.
 - **A stale database volume.** `docker compose down -v` deletes the volume and its data, and the next start migrates a fresh database.
 - **`init` failed.** `web` waits for it and does not start. `docker compose logs init` shows the migration error.
 
