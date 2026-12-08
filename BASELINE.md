@@ -21,12 +21,14 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 
 ## CI
 
-Measured on GitHub's `ubuntu-24.04` runner, run 45349426372.
+Measured on GitHub's `ubuntu-24.04` runner, run 48103154290, attempt 2, with the sign-up journey in the smoke tests.
 
 | Measure | Value | How | Date |
 |---|---|---|---|
-| `image-smoke` wall time | 103 s | The job's last step | 2026-11-24 |
-| Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-11-24 |
+| `image-smoke` wall time | 578 s | The job's last step | 2026-12-08 |
+| Installing Playwright and its system packages | 515 s | The "Install Playwright" step. `--with-deps` fetched 21.5 MB from an Ubuntu mirror at 46 kB/s; the same step took 29 to 31 s in the runs of 2026-12-07 | 2026-12-08 |
+| `image-smoke` wall time without that step | 63 s | The two rows above | 2026-12-08 |
+| Stack cold start in CI | 15 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-08 |
 
 ## Page timings, local image
 
