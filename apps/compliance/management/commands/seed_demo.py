@@ -54,7 +54,9 @@ class Command(BaseCommand):
         call_command("seed_reference")
         types = list(CredentialType.objects.order_by("name"))
         today = timezone.localdate()
-        clinic, _ = Organization.objects.get_or_create(name=DEMO_CLINIC, is_demo=True)
+        clinic, _ = Organization.objects.get_or_create(
+            is_demo=True, defaults={"name": DEMO_CLINIC}
+        )
         if options["admin_email"]:
             user = (
                 get_user_model()
@@ -70,10 +72,12 @@ class Command(BaseCommand):
         for number in range(options["staff"]):
             first = FIRST_NAMES[number % len(FIRST_NAMES)]
             last = LAST_NAMES[number // len(FIRST_NAMES) % len(LAST_NAMES)]
+            email = f"staff{number + 1}@demo.example"
             staff_member, _ = StaffMember.objects.update_or_create(
                 organization=clinic,
-                email=f"staff{number + 1}@demo.example",
+                email__iexact=email,
                 defaults={
+                    "email": email,
                     "full_name": f"{first} {last}",
                     "job_title": JOB_TITLES[number % len(JOB_TITLES)],
                 },
