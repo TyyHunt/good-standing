@@ -15,4 +15,14 @@ def audit_record(
     target: models.Model,
     changes: dict[str, Any],
 ) -> AuditEvent:
-    return AuditEvent(organization=organization)
+    event = AuditEvent(
+        organization=organization,
+        actor=actor,
+        action=action,
+        target_type=target._meta.label_lower,
+        target_id=target.pk,
+        changes=changes,
+    )
+    event.full_clean(exclude=["organization", "actor"])
+    event.save()
+    return event
