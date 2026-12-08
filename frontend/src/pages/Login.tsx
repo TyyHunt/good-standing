@@ -36,7 +36,7 @@ export function Login() {
       });
       return;
     }
-    showServerErrors(setError, ["email", "password"], response.data.errors);
+    showServerErrors(setError, ["email", "password"], response);
   });
 
   return (

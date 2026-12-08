@@ -28,9 +28,7 @@ export function RequestPasswordReset() {
       setSent(true);
       return;
     }
-    if (response.status === 400) {
-      showServerErrors(setError, ["email"], response.data.errors);
-    }
+    showServerErrors(setError, ["email"], response);
   });
 
   return (
