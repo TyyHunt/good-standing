@@ -120,6 +120,8 @@ DATABASES = {
     }
 }
 
+RAISE_ON_LAZY_FETCH = False
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
