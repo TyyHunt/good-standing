@@ -43,3 +43,11 @@ def test_the_admin_does_not_change_what_a_credential_supersedes(
     )
     credential.refresh_from_db()
     assert credential.supersedes is None
+
+
+@pytest.mark.django_db
+def test_the_admin_lists_audit_events_but_cannot_change_them(
+    admin_client: Client,
+) -> None:
+    assert admin_client.get("/admin/audit/auditevent/").status_code == 200
+    assert admin_client.get("/admin/audit/auditevent/add/").status_code == 403
