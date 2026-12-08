@@ -11,7 +11,9 @@ import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configura
 import { meRead } from "./api/gen/accounts/accounts.ts";
 import type { CredentialStatus } from "./api/gen/model/credentialStatus.ts";
 import { isCredentialStatus } from "./components/Credentials.tsx";
+import { AddStaff } from "./pages/AddStaff.tsx";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
+import { AddCredential, EditCredential, RenewCredential } from "./pages/CredentialForms.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
 import { Login } from "./pages/Login.tsx";
@@ -113,9 +115,9 @@ const onboardingRoute = createRoute({
   component: Onboarding,
 });
 
-const staffRoute = createRoute({
+const clinicRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
-  path: "/staff",
+  id: "clinic",
   beforeLoad: ({ context }) => {
     const clinic = context.me.organizations[0];
     if (!clinic) {
@@ -123,7 +125,36 @@ const staffRoute = createRoute({
     }
     return { clinic };
   },
+});
+
+const staffRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/staff",
   component: Staff,
+});
+
+const addStaffRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/staff/new",
+  component: AddStaff,
+});
+
+const addCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/new",
+  component: AddCredential,
+});
+
+const editCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/$credentialId/edit",
+  component: EditCredential,
+});
+
+const renewCredentialRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/credentials/$credentialId/renew",
+  component: RenewCredential,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -134,7 +165,17 @@ const routeTree = rootRoute.addChildren([
   verifyEmailRoute,
   requestPasswordResetRoute,
   resetPasswordRoute,
-  authenticatedRoute.addChildren([dashboardRoute, onboardingRoute, staffRoute]),
+  authenticatedRoute.addChildren([
+    dashboardRoute,
+    onboardingRoute,
+    clinicRoute.addChildren([
+      staffRoute,
+      addStaffRoute,
+      addCredentialRoute,
+      editCredentialRoute,
+      renewCredentialRoute,
+    ]),
+  ]),
 ]);
 
 export const router = createRouter({

@@ -1,4 +1,6 @@
-from django.core.exceptions import ValidationError
+from collections.abc import Collection
+
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -27,6 +29,20 @@ class StaffMember(models.Model):
 
     def __str__(self) -> str:
         return self.full_name
+
+    def validate_constraints(self, exclude: Collection[str] | None = None) -> None:
+        try:
+            super().validate_constraints(exclude=exclude)
+        except ValidationError as error:
+            errors = error.update_error_dict({})
+            duplicates = [
+                item
+                for item in errors.get(NON_FIELD_ERRORS, [])
+                if item.code == "duplicate_email"
+            ]
+            if not duplicates:
+                raise
+            raise ValidationError({"email": duplicates}) from error
 
 
 class CredentialType(models.Model):
