@@ -24,7 +24,6 @@ export function Onboarding() {
       setError("root", { message: UNREACHABLE });
       return;
     }
-    const status: number = response.status;
     if (response.status === 201) {
       await navigate({ to: "/staff" });
       return;
@@ -33,7 +32,7 @@ export function Onboarding() {
       await navigate({ to: "/account/login", search: { redirect: "/onboarding" } });
       return;
     }
-    if (status === 422) {
+    if (response.status === 422) {
       setError("name", { message: "Enter a name of 1 to 200 characters." }, { shouldFocus: true });
       return;
     }
