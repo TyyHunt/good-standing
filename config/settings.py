@@ -158,5 +158,6 @@ if DEBUG:
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {"host": env.email_host, "port": env.email_port},
     },
 }
