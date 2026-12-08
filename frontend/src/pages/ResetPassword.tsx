@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthPasswordReset } from "../api/allauth/authentication-password-reset/authentication-password-reset.ts";
+import { BUTTON, LINK } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 
@@ -40,10 +41,7 @@ export function ResetPassword() {
         <h1 className="text-3xl font-semibold tracking-tight">This link has expired</h1>
         <p className="mt-6">A reset link works once, for three days.</p>
         <p className="mt-6">
-          <Link
-            to="/account/password/reset"
-            className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
+          <Link to="/account/password/reset" className={LINK}>
             Request a new link
           </Link>
         </p>
@@ -68,11 +66,7 @@ export function ResetPassword() {
             {errors.root.message}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
-        >
+        <button type="submit" disabled={isSubmitting} className={BUTTON}>
           Set password
         </button>
       </form>

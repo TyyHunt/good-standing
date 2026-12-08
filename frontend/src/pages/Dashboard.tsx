@@ -1,11 +1,10 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { deleteAllauthBrowserV1AuthSession } from "../api/allauth/authentication-current-session/authentication-current-session.ts";
+import { LINK } from "../classes.ts";
 import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/authenticated/dashboard");
-const LINK =
-  "font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900";
 
 export function Dashboard() {
   const { me } = route.useRouteContext();

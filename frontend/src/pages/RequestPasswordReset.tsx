@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthPasswordRequest } from "../api/allauth/authentication-password-reset/authentication-password-reset.ts";
+import { BUTTON } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
@@ -57,7 +58,7 @@ export function RequestPasswordReset() {
           type="submit"
           disabled={!online || isSubmitting}
           aria-describedby={online ? undefined : "offline"}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
+          className={BUTTON}
         >
           Email me a link
         </button>

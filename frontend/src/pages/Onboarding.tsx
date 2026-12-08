@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { organizationCreate } from "../api/gen/organizations/organizations.ts";
+import { BUTTON } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
 import { UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
@@ -59,7 +60,7 @@ export function Onboarding() {
           type="submit"
           disabled={!online || isSubmitting}
           aria-describedby={online ? undefined : "offline"}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
+          className={BUTTON}
         >
           Create clinic
         </button>

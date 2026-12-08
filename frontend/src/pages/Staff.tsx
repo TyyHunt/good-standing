@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useStaffList } from "../api/gen/staff/staff.ts";
+import { LINK } from "../classes.ts";
 
 const route = getRouteApi("/authenticated/staff");
 
@@ -11,10 +12,7 @@ export function Staff() {
       <h1 className="text-3xl font-semibold tracking-tight">Staff</h1>
       <p className="mt-2 text-slate-700">{clinic.name}</p>
       <p className="mt-4">
-        <Link
-          to="/dashboard"
-          className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-        >
+        <Link to="/dashboard" className={LINK}>
           Back to the dashboard
         </Link>
       </p>

@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthEmailVerify } from "../api/allauth/authentication-account/authentication-account.ts";
+import { BUTTON, LINK } from "../classes.ts";
 import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/account/verify-email/$key");
@@ -42,10 +43,7 @@ export function VerifyEmail() {
           will email you a new link.
         </p>
         <p className="mt-6">
-          <Link
-            to="/account/login"
-            className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-          >
+          <Link to="/account/login" className={LINK}>
             Log in
           </Link>
         </p>
@@ -63,11 +61,7 @@ export function VerifyEmail() {
             {errors.root.message}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
-        >
+        <button type="submit" disabled={isSubmitting} className={BUTTON}>
           Confirm email
         </button>
       </form>
