@@ -5,7 +5,7 @@ from django.db import models
 
 class AuditEvent(models.Model):
     organization = models.ForeignKey(
-        "orgs.Organization", on_delete=models.CASCADE, related_name="audit_events"
+        "orgs.Organization", on_delete=models.PROTECT, related_name="audit_events"
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
