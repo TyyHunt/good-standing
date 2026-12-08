@@ -17,6 +17,14 @@ async function signUpInBrowser(page: Page, email: string, password = PASSWORD): 
   await page.getByRole("button", { name: "Sign up" }).click();
 }
 
+test("the home page links to sign-up", async ({ page }) => {
+  await page.goto("/");
+
+  await page.getByRole("link", { name: "Sign up" }).click();
+
+  await expect(page.getByRole("heading", { name: "Sign up" })).toBeFocused();
+});
+
 test("with sign-up closed, the page says Sign-up opens soon and shows no form", async ({
   page,
 }) => {

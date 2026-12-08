@@ -8,12 +8,18 @@ export function Home() {
       <p className="mt-2 text-slate-700">
         Tracks the licenses and certifications a clinic's staff must keep current.
       </p>
-      <p className="mt-6">
+      <p className="mt-6 flex gap-6">
         <Link
           to="/account/login"
           className="font-medium text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         >
           Log in
+        </Link>
+        <Link
+          to="/account/signup"
+          className="font-medium text-slate-900 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+        >
+          Sign up
         </Link>
       </p>
       <ServerStatus />
