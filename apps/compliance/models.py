@@ -39,5 +39,13 @@ class Credential(models.Model):
         related_name="successors",
     )
 
+    class Meta:
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(expires_on__gt=models.F("issued_on")),
+                name="credential_expires_after_issue",
+            ),
+        )
+
     def __str__(self) -> str:
         return self.identifier
