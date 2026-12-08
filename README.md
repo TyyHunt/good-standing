@@ -29,7 +29,11 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
 | Login refuses a request without the CSRF token, and sign-up mails a verification link, or is refused while sign-up is closed | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
-| The typed client matches the server's schema, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
+| Login and logout work by keyboard alone, focus moves to each new page's heading, and axe finds no WCAG 2.1 AA violations | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
+| A wrong password shows the server's message beside the field, offline disables login, an unverified email is told so, and an expired session returns to the same page after login | [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `image-smoke` |
+| Unknown paths and an unreachable server each have their own page | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
+| Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts) | `frontend` |
+| The typed client matches the server's schema and allauth's, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
 | Entry JavaScript stays at or under 200 kB gzip and CSS at or under 30 kB | [frontend/scripts/check-bundle.ts](frontend/scripts/check-bundle.ts) | `frontend` |
 
 Measured numbers are in [BASELINE.md](BASELINE.md), and every pinned version is in [docs/VERSIONS.md](docs/VERSIONS.md).
@@ -68,7 +72,9 @@ make check-contract
 cd frontend && npx biome ci . && npx tsc -b && npx vitest run && npm run build && npm run bundle
 ```
 
-After an API change, run `make client` and commit the regenerated `schema.json` and `frontend/src/api/gen`.
+With the stack running (`docker compose up --build`), `cd frontend && npx playwright test` runs the browser tests against it.
+
+After an API change, run `make client` and commit the regenerated `schema.json`, `allauth-schema.json`, `frontend/src/api/gen` and `frontend/src/api/allauth`.
 
 ## If it does not start
 
@@ -81,3 +87,4 @@ After an API change, run `make client` and commit the regenerated `schema.json` 
 - [0001. Same-origin SPA with a generated client](docs/adr/0001-same-origin-spa-with-generated-client.md)
 - [0002. Custom user model from the first migration](docs/adr/0002-custom-user-model.md)
 - [0003. No host yet: the image is the release](docs/adr/0003-no-host-yet-the-image-is-the-release.md)
+- [0004. Sessions over JWT](docs/adr/0004-sessions-over-jwt.md)
