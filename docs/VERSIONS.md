@@ -75,7 +75,9 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - `SIGNUP_OPEN` reaches allauth through the account adapter's `is_open_for_signup(request)`. When it returns false, the sign-up endpoint answers 403 and `GET /_allauth/browser/v1/config` reports `is_open_for_signup: false`.
 - allauth's browser views keep Django's CSRF check. Ninja views are exempt from the middleware, and Ninja's cookie auth (`django_auth`) runs the check itself on unsafe methods.
 - Mail goes through `MAILERS["default"]` over SMTP, with `host` and `port` in its `OPTIONS` from `EMAIL_HOST` and `EMAIL_PORT`. Django's test environment swaps every mailer for the in-memory backend, so tests read `mail.outbox`.
-- allauth 65.22.0 defaults `ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION` to `False`, so a successful `POST /_allauth/browser/v1/auth/email/verify` answers 401: the address is verified and nobody is signed in.
+- allauth 65.22.0 defaults `ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION` to `False`; the app sets it to `True`. allauth then signs in on confirmation only while the account that signed up is still in the session (`login_on_verification` in `allauth/account/internal/flows/email_verification.py`). A link opened in another browser verifies the address and answers 401.
+- A confirmation key is signed and resolves only to an unverified address (`EmailConfirmationHMAC.from_key`), so a used link and one older than `ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS` (default 3) get the same 400, `invalid_or_expired_key`.
+- allauth sends one verification mail per address every three minutes (the `confirm_email` rate limit), counted in Django's cache. The test suite clears the cache after each test, so one test's mail does not silence the next.
 - The app shell sets the `csrftoken` cookie through `ensure_csrf_cookie`, so the first login request can carry the token.
 - Mailpit's REST API: `GET /api/v1/messages` lists messages with their recipients and subjects, and `GET /api/v1/message/{ID}` returns one with its plain-text body in `Text`. Checked against v1.34.1.
 
