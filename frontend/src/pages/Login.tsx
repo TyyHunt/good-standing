@@ -1,6 +1,7 @@
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthLogin } from "../api/allauth/authentication-account/authentication-account.ts";
+import { BUTTON, LINK } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
@@ -73,16 +74,13 @@ export function Login() {
           type="submit"
           disabled={!online || isSubmitting}
           aria-describedby={online ? undefined : "offline"}
-          className="rounded-md bg-slate-900 px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-500"
+          className={BUTTON}
         >
           Log in
         </button>
       </form>
       <p className="mt-6">
-        <Link
-          to="/account/password/reset"
-          className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-        >
+        <Link to="/account/password/reset" className={LINK}>
           Forgot your password?
         </Link>
       </p>

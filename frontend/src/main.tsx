@@ -10,7 +10,7 @@ if (!root) {
   throw new Error("The page has no #root element.");
 }
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 createRoot(root).render(
   <StrictMode>

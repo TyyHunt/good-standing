@@ -33,6 +33,8 @@ INSTALLED_APPS = [
     "django_vite",
     "ninja",
     "apps.users",
+    "apps.orgs",
+    "apps.compliance",
 ]
 
 AUTH_USER_MODEL = "users.User"
@@ -117,6 +119,8 @@ DATABASES = {
         "OPTIONS": {"pool": True},
     }
 }
+
+RAISE_ON_LAZY_FETCH = False
 
 CACHES = {
     "default": {

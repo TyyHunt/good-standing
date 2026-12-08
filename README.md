@@ -26,6 +26,11 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
+| Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, and one successor per credential | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
+| The reference data and the demo clinic come from `seed_reference` and `seed_demo`, and a second run of either changes no row count | [apps/compliance/tests/test_seeds.py](apps/compliance/tests/test_seeds.py) | `python` |
+| Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
+| A user of one clinic gets 404 for another clinic's staff, and the staff list stays within 6 queries at 1 row and at 200, with any lazy load raising under test | [apps/compliance/tests/test_staff_api.py](apps/compliance/tests/test_staff_api.py) | `python` |
+| Creating a clinic makes its creator the admin in one transaction, and `/api/me` lists the user's clinics | [apps/orgs/tests/test_api.py](apps/orgs/tests/test_api.py), [tests/test_me.py](tests/test_me.py) | `python` |
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
 | Login refuses a request without the CSRF token. Sign-up mails a verification link, and confirming it in the same session signs the account in. While sign-up is closed, the server refuses it and its config says so | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
 | Writes from the browser send the CSRF token, and reads do not | [frontend/src/api/fetcher.test.ts](frontend/src/api/fetcher.test.ts) | `frontend` |
@@ -34,6 +39,7 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | Sign-up, the emailed link and the first sign-in work by keyboard alone on the built image, with the mail caught by Mailpit inside the stack, and axe finds no violations | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | Sign-up shows every server message beside its field and says when sign-up is closed. Offline, an unreachable server, a used link and a link opened in another browser each have a designed state | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | A password reset works through the emailed link by keyboard alone, and the new password logs in. A used link, a weak password, offline and an unreachable server each have a designed state, and the request screen answers the same for an address with no account. A sixth request in a minute is told to wait | [frontend/e2e/reset.spec.ts](frontend/e2e/reset.spec.ts) | `image-smoke` |
+| A new user creates a clinic from the dashboard and reaches its staff list by keyboard. A blank name, offline and an unreachable server each have a designed state, the staff list shows its rows, its empty state and an error with a way to try again, and axe finds no violations | [frontend/e2e/clinic.spec.ts](frontend/e2e/clinic.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |
 | The server log holds no errors and no verification or reset key | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Server log" step | `image-smoke` |
@@ -67,7 +73,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:8000. Vite serves the scripts with hot reload, and Mailpit shows sent mail at http://localhost:8025.
+Open http://localhost:8000. Vite serves the scripts with hot reload, and Mailpit shows sent mail at http://localhost:8025. To see a clinic full of synthetic staff, sign up, then run `uv run python manage.py seed_demo --admin-email <your email>`.
 
 Checks, as CI runs them:
 
@@ -93,3 +99,5 @@ After an API change, run `make client` and commit the regenerated `schema.json`,
 - [0002. Custom user model from the first migration](docs/adr/0002-custom-user-model.md)
 - [0003. No host yet: the image is the release](docs/adr/0003-no-host-yet-the-image-is-the-release.md)
 - [0004. Sessions over JWT](docs/adr/0004-sessions-over-jwt.md)
+- [0005. Services and selectors](docs/adr/0005-services-and-selectors.md)
+- [0006. One database, the clinic key on the staff member](docs/adr/0006-one-database-clinic-key-on-staff.md)

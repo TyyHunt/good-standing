@@ -1,13 +1,21 @@
+import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page } from "@playwright/test";
 
 const MAILPIT_URL = process.env.MAILPIT_URL ?? "http://localhost:8025";
 const ALLAUTH = "/_allauth/browser/v1";
+const SEED_DEMO = (process.env.SEED_DEMO_COMMAND ?? "uv run python manage.py seed_demo").split(" ");
 
 export const PASSWORD = "correct-horse-battery-staple";
 
+const LETTERS = "abcdefghijklmnopqrstuvwxyz";
+
 export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const suffix = Array.from(
+    { length: 12 },
+    () => LETTERS[Math.floor(Math.random() * LETTERS.length)],
+  ).join("");
+  return `${prefix}-${suffix}@example.com`;
 }
 
 async function csrfToken(request: APIRequestContext): Promise<string> {
@@ -94,6 +102,17 @@ export async function failLogins(
   for (let attempt = 0; attempt < times; attempt += 1) {
     expect(await post(request, "/auth/login", { email, password: "not-the-password" })).toBe(400);
   }
+}
+
+export function joinDemoClinic(email: string): void {
+  const [command, ...args] = SEED_DEMO;
+  if (!command) {
+    throw new Error("SEED_DEMO_COMMAND is empty.");
+  }
+  execFileSync(command, [...args, "--staff", "40", "--admin-email", email], {
+    cwd: "..",
+    stdio: "ignore",
+  });
 }
 
 export async function logIn(page: Page, email: string, password = PASSWORD): Promise<void> {

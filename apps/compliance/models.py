@@ -1,0 +1,66 @@
+from django.db import models
+from django.db.models.functions import Lower
+
+
+class StaffMember(models.Model):
+    organization = models.ForeignKey(
+        "orgs.Organization", on_delete=models.CASCADE, related_name="staff_members"
+    )
+    full_name = models.CharField(max_length=200)
+    email = models.EmailField()
+    job_title = models.CharField(max_length=200, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                models.F("organization"),
+                Lower("email"),
+                name="staff_member_email_unique",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return self.full_name
+
+
+class CredentialType(models.Model):
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(Lower("name"), name="credential_type_name_unique"),
+        )
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Credential(models.Model):
+    staff_member = models.ForeignKey(
+        StaffMember, on_delete=models.CASCADE, related_name="credentials"
+    )
+    credential_type = models.ForeignKey(
+        CredentialType, on_delete=models.PROTECT, related_name="credentials"
+    )
+    identifier = models.CharField(max_length=100, blank=True)
+    issued_on = models.DateField()
+    expires_on = models.DateField()
+    supersedes = models.OneToOneField(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="superseded_by",
+    )
+
+    class Meta:
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(expires_on__gt=models.F("issued_on")),
+                name="credential_expires_after_issue",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return self.identifier
