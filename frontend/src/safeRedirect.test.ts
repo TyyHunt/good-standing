@@ -9,6 +9,7 @@ test.each([
   ["/\\evil.example/", undefined],
   [undefined, undefined],
   [42, undefined],
+  ["http://[", undefined],
 ])("safeRedirect(%j) is %j", (value, expected) => {
   expect(safeRedirect(value)).toBe(expected);
 });
