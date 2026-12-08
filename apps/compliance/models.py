@@ -1,0 +1,43 @@
+from django.db import models
+
+
+class StaffMember(models.Model):
+    organization = models.ForeignKey(
+        "orgs.Organization", on_delete=models.CASCADE, related_name="staff_members"
+    )
+    full_name = models.CharField(max_length=200)
+    email = models.EmailField()
+    job_title = models.CharField(max_length=200, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self) -> str:
+        return self.full_name
+
+
+class CredentialType(models.Model):
+    name = models.CharField(max_length=100)
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Credential(models.Model):
+    staff_member = models.ForeignKey(
+        StaffMember, on_delete=models.CASCADE, related_name="credentials"
+    )
+    credential_type = models.ForeignKey(
+        CredentialType, on_delete=models.PROTECT, related_name="credentials"
+    )
+    identifier = models.CharField(max_length=100, blank=True)
+    issued_on = models.DateField()
+    expires_on = models.DateField()
+    supersedes = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="successors",
+    )
+
+    def __str__(self) -> str:
+        return self.identifier
