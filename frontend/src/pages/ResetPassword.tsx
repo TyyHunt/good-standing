@@ -27,11 +27,11 @@ export function ResetPassword() {
       setError("root", { message: UNREACHABLE });
       return;
     }
-    if (response.status === 400) {
-      showServerErrors(setError, ["password"], response.data.errors);
+    if (response.status === 401) {
+      await navigate({ to: "/account/login" });
       return;
     }
-    await navigate({ to: "/account/login" });
+    showServerErrors(setError, ["password"], response);
   });
 
   if (reset.status !== 200) {

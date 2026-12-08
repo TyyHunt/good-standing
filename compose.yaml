@@ -15,6 +15,7 @@ x-app: &app
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
     SIGNUP_OPEN: "true"
+    RATE_LIMITS: '{"signup": "1000/m/ip", "login": "1000/m/ip", "login_failed": "5/5m/key", "reset_password": "5/m/key"}'
 
 services:
   db:
@@ -41,7 +42,10 @@ services:
 
   init:
     <<: *app
-    command: ["python", "manage.py", "migrate", "--noinput"]
+    command:
+      - sh
+      - -c
+      - python manage.py migrate --noinput && python manage.py createcachetable
     depends_on:
       db:
         condition: service_healthy

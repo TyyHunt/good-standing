@@ -36,10 +36,9 @@ const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", comp
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/account/login",
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
-    const redirect = safeRedirect(search.redirect);
-    return redirect ? { redirect } : {};
-  },
+  validateSearch: (search: Record<string, unknown>): { redirect?: string | undefined } => ({
+    redirect: safeRedirect(search.redirect),
+  }),
   component: Login,
 });
 

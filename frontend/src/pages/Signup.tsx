@@ -39,7 +39,7 @@ export function Signup() {
       await router.invalidate();
       return;
     }
-    showServerErrors(setError, ["email", "password"], response.data.errors);
+    showServerErrors(setError, ["email", "password"], response);
   });
 
   if (!config.data.data.account.is_open_for_signup) {

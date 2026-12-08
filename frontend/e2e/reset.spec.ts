@@ -91,6 +91,21 @@ test("the request screen answers the same for an unknown address", async ({ page
   await expect(page.getByRole("status")).toHaveText(SENT);
 });
 
+test("a sixth request in a minute says to wait", async ({ page }) => {
+  await page.goto("/account/password/reset");
+  await page.getByLabel("Email").fill(uniqueEmail("many-requests"));
+
+  for (let request = 0; request < 5; request += 1) {
+    await page.getByRole("button", { name: "Email me a link" }).click();
+    await expect(page.getByRole("status")).toHaveText(SENT);
+  }
+  await page.getByRole("button", { name: "Email me a link" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Too many attempts. Wait a minute and try again.",
+  );
+});
+
 test("offline shows the banner and disables the request", async ({ page, context }) => {
   await page.goto("/account/password/reset");
   await expect(page.getByRole("button", { name: "Email me a link" })).toBeEnabled();

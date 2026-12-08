@@ -111,3 +111,19 @@ def test_verifying_in_the_signup_session_signs_in(
 
     assert response.status_code == 200
     assert client.get("/api/me").json()["email"] == "ana@example.com"
+
+
+@pytest.mark.django_db
+def test_signup_for_an_address_held_in_other_case_answers_as_usual(
+    client: Client, settings: Settings
+) -> None:
+    settings.SIGNUP_OPEN = True
+    User.objects.create_user(username="ana", email="Ana@example.com")
+
+    response = client.post(
+        SIGNUP,
+        {"email": "ana@example.com", "password": PASSWORD},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 401
