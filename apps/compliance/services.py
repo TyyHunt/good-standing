@@ -1,8 +1,10 @@
+import datetime as dt
+
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from apps.audit.services import audit_record
-from apps.compliance.models import StaffMember
+from apps.compliance.models import Credential, StaffMember
 from apps.orgs.permissions import ADMIN_REQUIRED, can_manage
 from apps.orgs.selectors import membership_for
 from apps.users.models import User
@@ -33,3 +35,44 @@ def staff_create(
         changes={"full_name": full_name, "email": email, "job_title": job_title},
     )
     return staff_member
+
+
+class AlreadyRenewed(Exception):
+    pass
+
+
+def credential_create(
+    *,
+    actor: User,
+    organization_id: int,
+    staff_member_id: int,
+    credential_type_id: int,
+    identifier: str,
+    issued_on: dt.date,
+    expires_on: dt.date,
+) -> Credential:
+    return Credential()
+
+
+def credential_update(
+    *,
+    actor: User,
+    organization_id: int,
+    credential_id: int,
+    identifier: str,
+    issued_on: dt.date,
+    expires_on: dt.date,
+) -> Credential:
+    return Credential()
+
+
+def credential_renew(
+    *,
+    actor: User,
+    organization_id: int,
+    credential_id: int,
+    identifier: str,
+    issued_on: dt.date,
+    expires_on: dt.date,
+) -> Credential:
+    return Credential()
