@@ -5,7 +5,12 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 
 from apps.audit.services import audit_record
-from apps.compliance.models import Credential, CredentialType, StaffMember
+from apps.compliance.models import (
+    DUPLICATE_EMAIL,
+    Credential,
+    CredentialType,
+    StaffMember,
+)
 from apps.orgs.permissions import managed_clinic
 from apps.users.models import User
 
@@ -29,7 +34,12 @@ def staff_create(
         job_title=job_title,
     )
     staff_member.full_clean()
-    staff_member.save()
+    try:
+        staff_member.save()
+    except IntegrityError as error:
+        raise ValidationError(
+            {"email": ValidationError(DUPLICATE_EMAIL, code="duplicate_email")}
+        ) from error
     audit_record(
         actor=actor,
         organization=organization,
@@ -114,6 +124,8 @@ def credential_update(
         ),
         pk=credential_id,
     )
+    if Credential.objects.filter(supersedes=credential).exists():
+        raise AlreadyRenewed(ALREADY_RENEWED)
     before = {
         "identifier": credential.identifier,
         "issued_on": credential.issued_on,
@@ -153,7 +165,9 @@ def credential_renew(
 ) -> Credential:
     organization = managed_clinic(actor=actor, organization_id=organization_id)
     original = get_object_or_404(
-        Credential.objects.filter(staff_member__organization=organization),
+        Credential.objects.select_for_update(of=("self",)).filter(
+            staff_member__organization=organization
+        ),
         pk=credential_id,
     )
     renewal = Credential(
