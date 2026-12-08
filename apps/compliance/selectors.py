@@ -49,7 +49,8 @@ def credential_list(
 ) -> CredentialList:
     membership = membership_for(actor=actor, organization_id=organization_id)
     credentials = Credential.objects.filter(
-        staff_member__organization_id=membership.organization_id
+        staff_member__organization_id=membership.organization_id,
+        superseded_by__isnull=True,
     ).annotate(
         status=Case(
             When(expires_on__lt=today, then=Value(CredentialStatus.EXPIRED)),
