@@ -2,12 +2,14 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { deleteAllauthBrowserV1AuthSession } from "../api/allauth/authentication-current-session/authentication-current-session.ts";
 import { LINK } from "../classes.ts";
+import { Credentials } from "../components/Credentials.tsx";
 import { UNREACHABLE } from "../serverErrors.ts";
 
 const route = getRouteApi("/authenticated/dashboard");
 
 export function Dashboard() {
   const { me } = route.useRouteContext();
+  const { status } = route.useSearch();
   const clinic = me.organizations[0];
   const navigate = useNavigate();
   const [error, setError] = useState<string>();
@@ -22,7 +24,7 @@ export function Dashboard() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-6 py-16 text-slate-900">
+    <main className="mx-auto max-w-4xl px-6 py-16 text-slate-900">
       <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
       <p className="mt-2 text-slate-700">Signed in as {me.email}</p>
       <button
@@ -46,6 +48,7 @@ export function Dashboard() {
                 Staff
               </Link>
             </p>
+            <Credentials clinicId={clinic.id} status={status} />
           </>
         ) : (
           <>

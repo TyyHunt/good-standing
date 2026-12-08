@@ -9,6 +9,8 @@ import { getAllauthBrowserV1AuthEmailVerify } from "./api/allauth/authentication
 import { getAllauthBrowserV1AuthPasswordReset } from "./api/allauth/authentication-password-reset/authentication-password-reset.ts";
 import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configuration.ts";
 import { meRead } from "./api/gen/accounts/accounts.ts";
+import type { CredentialStatus } from "./api/gen/model/credentialStatus.ts";
+import { isCredentialStatus } from "./components/Credentials.tsx";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
 import { Dashboard } from "./pages/Dashboard.tsx";
 import { Home } from "./pages/Home.tsx";
@@ -94,6 +96,9 @@ const authenticatedRoute = createRoute({
 const dashboardRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/dashboard",
+  validateSearch: (search: Record<string, unknown>): { status?: CredentialStatus | undefined } => ({
+    status: isCredentialStatus(search.status) ? search.status : undefined,
+  }),
   component: Dashboard,
 });
 

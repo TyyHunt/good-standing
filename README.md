@@ -16,7 +16,19 @@ cd good-standing
 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
 ```
 
-Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered. Mail the app sends, such as a sign-up's verification link, lands in Mailpit at http://localhost:8025.
+Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered. Sign up there: the verification link lands in Mailpit at http://localhost:8025, and once you are in, the dashboard offers to set up your clinic. For a clinic full of synthetic staff, run `docker compose exec web python manage.py seed_demo --admin-email <your email>`.
+
+## Screens
+
+Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against the seeded demo clinic.
+
+![The dashboard: status counts, a status filter and the clinic's credentials, soonest expiry first](docs/screens/dashboard.png)
+
+![The dashboard filtered to credentials expiring within 30 days](docs/screens/dashboard-expiring.png)
+
+![The dashboard at 390 pixels wide, with each status in words beside its colour](docs/screens/dashboard-390.png)
+
+![The staff list](docs/screens/staff.png)
 
 ## What is proven, and where
 
@@ -30,6 +42,7 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | The reference data and the demo clinic come from `seed_reference` and `seed_demo`, and a second run of either changes no row count | [apps/compliance/tests/test_seeds.py](apps/compliance/tests/test_seeds.py) | `python` |
 | Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
 | A user of one clinic gets 404 for another clinic's staff, and the staff list stays within 6 queries at 1 row and at 200, with any lazy load raising under test | [apps/compliance/tests/test_staff_api.py](apps/compliance/tests/test_staff_api.py) | `python` |
+| A credential's status is computed from its expiry date when it is read: expired before today, expiring from today to 30 days on, valid after that. Superseded credentials are left out, the counts cover every status, another clinic is a 404, and the list stays within 6 queries at 1 row and at 200 | [apps/compliance/tests/test_credentials_api.py](apps/compliance/tests/test_credentials_api.py) | `python` |
 | Creating a clinic makes its creator the admin in one transaction, and `/api/me` lists the user's clinics | [apps/orgs/tests/test_api.py](apps/orgs/tests/test_api.py), [tests/test_me.py](tests/test_me.py) | `python` |
 | `/api/me` answers 401 when signed out and returns the signed-in user | [tests/test_me.py](tests/test_me.py) | `python` |
 | Login refuses a request without the CSRF token. Sign-up mails a verification link, and confirming it in the same session signs the account in. While sign-up is closed, the server refuses it and its config says so | [tests/test_accounts.py](tests/test_accounts.py) | `python` |
@@ -39,6 +52,8 @@ Open http://localhost:8000. The page shows the commit the image was built from a
 | Sign-up, the emailed link and the first sign-in work by keyboard alone on the built image, with the mail caught by Mailpit inside the stack, and axe finds no violations | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | Sign-up shows every server message beside its field and says when sign-up is closed. Offline, an unreachable server, a used link and a link opened in another browser each have a designed state | [frontend/e2e/signup.spec.ts](frontend/e2e/signup.spec.ts) | `image-smoke` |
 | A password reset works through the emailed link by keyboard alone, and the new password logs in. A used link, a weak password, offline and an unreachable server each have a designed state, and the request screen answers the same for an address with no account. A sixth request in a minute is told to wait | [frontend/e2e/reset.spec.ts](frontend/e2e/reset.spec.ts) | `image-smoke` |
+| The dashboard shows a clinic's credentials with status counts and a filter kept in the URL, by keyboard, with each status in words beside its colour. No credentials, an empty filter, an unreachable server and offline each have a designed state, and axe finds no violations | [frontend/e2e/dashboard.spec.ts](frontend/e2e/dashboard.spec.ts) | `image-smoke` |
+| The screenshots in this README are files a test writes | [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) | `image-smoke` |
 | A new user creates a clinic from the dashboard and reaches its staff list by keyboard. A blank name, offline and an unreachable server each have a designed state, the staff list shows its rows, its empty state and an error with a way to try again, and axe finds no violations | [frontend/e2e/clinic.spec.ts](frontend/e2e/clinic.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |

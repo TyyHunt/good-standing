@@ -182,6 +182,78 @@
           }
         ]
       }
+    },
+    "/api/organizations/{organization_id}/credentials": {
+      "get": {
+        "operationId": "credential_list",
+        "summary": "Credential List Endpoint",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_id",
+            "schema": {
+              "title": "Organization Id",
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CredentialStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialListOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "credentials"
+        ],
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -323,6 +395,102 @@
           "is_active"
         ],
         "title": "StaffMemberOut",
+        "type": "object"
+      },
+      "CredentialStatus": {
+        "enum": [
+          "valid",
+          "expiring",
+          "expired"
+        ],
+        "title": "CredentialStatus",
+        "type": "string"
+      },
+      "CredentialListOut": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/StatusCountsOut"
+          },
+          "credentials": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialOut"
+            },
+            "title": "Credentials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "credentials"
+        ],
+        "title": "CredentialListOut",
+        "type": "object"
+      },
+      "CredentialOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "staff_member": {
+            "title": "Staff Member",
+            "type": "string"
+          },
+          "credential_type": {
+            "title": "Credential Type",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "issued_on": {
+            "format": "date",
+            "title": "Issued On",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CredentialStatus"
+          }
+        },
+        "required": [
+          "id",
+          "staff_member",
+          "credential_type",
+          "identifier",
+          "issued_on",
+          "expires_on",
+          "status"
+        ],
+        "title": "CredentialOut",
+        "type": "object"
+      },
+      "StatusCountsOut": {
+        "properties": {
+          "valid": {
+            "title": "Valid",
+            "type": "integer"
+          },
+          "expiring": {
+            "title": "Expiring",
+            "type": "integer"
+          },
+          "expired": {
+            "title": "Expired",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "valid",
+          "expiring",
+          "expired"
+        ],
+        "title": "StatusCountsOut",
         "type": "object"
       }
     },
