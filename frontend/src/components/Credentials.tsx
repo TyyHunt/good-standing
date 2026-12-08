@@ -29,6 +29,10 @@ const COLOURS: Record<CredentialStatus, string> = {
   expired: "text-red-700",
 };
 
+function nameOf(row: { identifier: string; credential_type: string; staff_member: string }) {
+  return row.identifier || `${row.credential_type} for ${row.staff_member}`;
+}
+
 export function isCredentialStatus(value: unknown): value is CredentialStatus {
   return STATUSES.some((status) => status === value);
 }
@@ -130,6 +134,11 @@ function CredentialView({ data, status, online, loading }: CredentialViewProps):
           ))}
         </ul>
       </nav>
+      <p className="mt-4">
+        <Link to="/credentials/new" className={LINK}>
+          Add a credential
+        </Link>
+      </p>
       {loading ? (
         <p role="status" className="mt-6 text-slate-700">
           {status ? `Loading ${LABELS[status].toLowerCase()} credentials` : "Loading credentials"}
@@ -161,27 +170,53 @@ function CredentialView({ data, status, online, loading }: CredentialViewProps):
                 <th scope="col" className="py-2 pr-4 font-semibold">
                   Status
                 </th>
-                <th scope="col" className="py-2 pr-4 font-semibold">
+                <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">
                   Credential
                 </th>
                 <th scope="col" className="py-2 pr-4 font-semibold">
                   Expires
                 </th>
-                <th scope="col" className="hidden py-2 font-semibold sm:table-cell">
+                <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">
                   Identifier
+                </th>
+                <th scope="col" className="py-2 font-semibold">
+                  Actions
                 </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id} className="border-b border-slate-200">
-                  <td className="py-2 pr-4">{row.staff_member}</td>
+                  <td className="py-2 pr-4">
+                    {row.staff_member}
+                    <span className="block text-sm text-slate-600 sm:hidden">
+                      {row.credential_type}
+                    </span>
+                  </td>
                   <td className={`whitespace-nowrap py-2 pr-4 font-medium ${COLOURS[row.status]}`}>
                     <span aria-hidden="true">{ICONS[row.status]}</span> {LABELS[row.status]}
                   </td>
-                  <td className="py-2 pr-4">{row.credential_type}</td>
+                  <td className="hidden py-2 pr-4 sm:table-cell">{row.credential_type}</td>
                   <td className="py-2 pr-4 tabular-nums">{row.expires_on}</td>
-                  <td className="hidden py-2 font-mono sm:table-cell">{row.identifier}</td>
+                  <td className="hidden py-2 pr-4 font-mono sm:table-cell">{row.identifier}</td>
+                  <td className="py-2">
+                    <span className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+                      <Link
+                        to="/credentials/$credentialId/edit"
+                        params={{ credentialId: String(row.id) }}
+                        className={LINK}
+                      >
+                        Edit<span className="sr-only"> {nameOf(row)}</span>
+                      </Link>
+                      <Link
+                        to="/credentials/$credentialId/renew"
+                        params={{ credentialId: String(row.id) }}
+                        className={LINK}
+                      >
+                        Renew<span className="sr-only"> {nameOf(row)}</span>
+                      </Link>
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>
