@@ -98,7 +98,7 @@ def test_a_duplicate_email_in_any_case_is_refused(client: Client) -> None:
     assert response.json() == {
         "errors": [
             {
-                "param": None,
+                "param": "email",
                 "code": "duplicate_email",
                 "message": "A staff member with this email already exists in this clinic.",
             }
