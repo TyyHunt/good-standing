@@ -54,6 +54,7 @@ cp .env.example .env
 docker compose up -d db mailpit
 uv sync
 uv run python manage.py migrate
+uv run python manage.py createcachetable
 uv run python manage.py runserver
 ```
 
