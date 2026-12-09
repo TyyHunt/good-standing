@@ -9,8 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.compliance.models import Credential, CredentialType, StaffMember
-from apps.orgs.models import Membership, Organization
-from apps.orgs.permissions import DEMO_VIEWER_EMAIL
+from apps.orgs.models import DEMO_VIEWER_EMAIL, Membership, Organization
 
 DEMO_CLINIC = "Demo clinic"
 FIRST_NAMES = (

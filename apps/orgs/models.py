@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+DEMO_VIEWER_EMAIL = "viewer@demo.example"
+
 
 class Organization(models.Model):
     name = models.CharField(max_length=200)

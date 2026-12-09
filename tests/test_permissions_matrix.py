@@ -4,15 +4,15 @@ from enum import StrEnum
 from typing import Any
 
 import pytest
-from django.core.management import call_command
 from django.test import Client
 from pytest_django import Settings
 
 from apps.audit.models import AuditEvent
 from apps.compliance.models import Credential, StaffMember
-from apps.orgs.models import Membership, Organization
+from apps.compliance.tests.factories import CredentialFactory, StaffMemberFactory
+from apps.orgs.models import DEMO_VIEWER_EMAIL, Membership, Organization
 from apps.orgs.permissions import ADMIN_REQUIRED, DEMO_READ_ONLY
-from apps.orgs.tests.factories import MembershipFactory
+from apps.orgs.tests.factories import MembershipFactory, OrganizationFactory
 from config.api import api
 
 
@@ -130,16 +130,20 @@ class Clinic:
 @pytest.fixture
 def clinic(db: None, settings: Settings) -> Clinic:
     settings.DEMO_ENABLED = True
-    call_command("seed_demo", staff=1)
-    organization = Organization.objects.get(is_demo=True)
+    organization = OrganizationFactory.create(is_demo=True)
     admin = MembershipFactory.create(organization=organization)
     viewer = MembershipFactory.create(
         organization=organization, role=Membership.Role.VIEWER
     )
+    MembershipFactory.create(
+        organization=organization,
+        role=Membership.Role.VIEWER,
+        user__email=DEMO_VIEWER_EMAIL,
+    )
     outsider = MembershipFactory.create()
-    credential = Credential.objects.filter(
-        staff_member__organization=organization
-    ).earliest("pk")
+    credential = CredentialFactory.create(
+        staff_member=StaffMemberFactory.create(organization=organization)
+    )
     clients = {caller: Client() for caller in Caller}
     clients[ADMIN].force_login(admin.user)
     clients[VIEWER].force_login(viewer.user)

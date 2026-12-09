@@ -1,12 +1,13 @@
+from django.contrib.auth.base_user import AbstractBaseUser
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 
-from apps.orgs.models import Membership, Organization
+from apps.orgs.models import DEMO_VIEWER_EMAIL, Membership, Organization
 from apps.orgs.selectors import membership_for
 from apps.users.models import User
 
 ADMIN_REQUIRED = "Only an admin of this clinic can do that."
 DEMO_READ_ONLY = "The demo is read-only."
-DEMO_VIEWER_EMAIL = "viewer@demo.example"
 CLINIC_READS = ("activity_list", "credential_list", "staff_list")
 CLINIC_WRITES = (
     "credential_create",
@@ -14,6 +15,14 @@ CLINIC_WRITES = (
     "credential_update",
     "staff_create",
 )
+
+
+def is_demo_viewer(*, user: AbstractBaseUser | AnonymousUser) -> bool:
+    return getattr(user, "email", "") == DEMO_VIEWER_EMAIL
+
+
+def can_create_clinic(*, actor: User) -> bool:
+    return not is_demo_viewer(user=actor)
 
 
 def can_manage(*, membership: Membership) -> bool:

@@ -4,7 +4,8 @@ from django.core.management import call_command
 from django.test import Client
 from pytest_django import Settings
 
-from apps.orgs.permissions import DEMO_READ_ONLY, DEMO_VIEWER_EMAIL
+from apps.orgs.models import DEMO_VIEWER_EMAIL
+from apps.orgs.permissions import DEMO_READ_ONLY
 from apps.users.models import User
 
 DEMO_SESSION = "/api/demo/session"

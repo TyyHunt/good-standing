@@ -5,8 +5,7 @@ from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from apps.compliance.models import Credential, CredentialType, StaffMember
-from apps.orgs.models import Membership, Organization
-from apps.orgs.permissions import DEMO_VIEWER_EMAIL
+from apps.orgs.models import DEMO_VIEWER_EMAIL, Membership, Organization
 from apps.users.models import User
 from apps.users.tests.factories import UserFactory
 

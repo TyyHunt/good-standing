@@ -13,7 +13,7 @@ from apps.audit.api import router as activity_router
 from apps.compliance.api import router as staff_router
 from apps.compliance.api import types_router
 from apps.compliance.services import AlreadyRenewed
-from apps.orgs.api import OrganizationOut, organization_out
+from apps.orgs.api import OrganizationOut, demo_router, organization_out
 from apps.orgs.api import router as organizations_router
 from apps.orgs.selectors import memberships_of
 from config.auth import signed_in_user
@@ -80,6 +80,7 @@ api.add_router("/organizations", organizations_router)
 api.add_router("/organizations", staff_router)
 api.add_router("/organizations", activity_router)
 api.add_router("/credential-types", types_router)
+api.add_router("/demo", demo_router)
 
 
 @api.exception_handler(ModelValidationError)
