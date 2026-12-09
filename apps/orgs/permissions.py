@@ -5,6 +5,8 @@ from apps.orgs.selectors import membership_for
 from apps.users.models import User
 
 ADMIN_REQUIRED = "Only an admin of this clinic can do that."
+DEMO_READ_ONLY = "The demo is read-only."
+DEMO_VIEWER_EMAIL = "viewer@demo.example"
 CLINIC_READS = ("activity_list", "credential_list", "staff_list")
 CLINIC_WRITES = (
     "credential_create",

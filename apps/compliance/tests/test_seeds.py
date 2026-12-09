@@ -6,11 +6,14 @@ from django.utils import timezone
 
 from apps.compliance.models import Credential, CredentialType, StaffMember
 from apps.orgs.models import Membership, Organization
+from apps.orgs.permissions import DEMO_VIEWER_EMAIL
+from apps.users.models import User
 from apps.users.tests.factories import UserFactory
 
 
 def row_counts() -> dict[str, int]:
     return {
+        "users": User.objects.count(),
         "organizations": Organization.objects.count(),
         "memberships": Membership.objects.count(),
         "staff": StaffMember.objects.count(),
@@ -71,6 +74,17 @@ def test_seed_demo_admin_email_makes_one_admin_membership() -> None:
     membership = Membership.objects.get(user=user)
     assert membership.organization.is_demo
     assert membership.role == Membership.Role.ADMIN
+
+
+@pytest.mark.django_db
+def test_seed_demo_adds_the_demo_viewer_with_no_usable_password() -> None:
+    call_command("seed_demo", staff=1)
+
+    viewer = User.objects.get(email=DEMO_VIEWER_EMAIL)
+    assert not viewer.has_usable_password()
+    assert list(viewer.memberships.values_list("organization__is_demo", "role")) == [
+        (True, "viewer")
+    ]
 
 
 @pytest.mark.django_db
