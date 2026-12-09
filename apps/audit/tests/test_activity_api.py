@@ -1,5 +1,3 @@
-import datetime as dt
-
 import pytest
 from django.test import Client
 from pytest_django import DjangoAssertNumQueries
@@ -41,7 +39,6 @@ def test_activity_lists_the_clinics_changes_newest_first(client: Client) -> None
     assert response.status_code == 200
     events = response.json()
     assert [event["id"] for event in events] == [second.pk, first.pk]
-    assert dt.datetime.fromisoformat(events[0].pop("created_at")) == second.created_at
     assert events[0] == {
         "id": second.pk,
         "action": "staff.created",
@@ -49,6 +46,9 @@ def test_activity_lists_the_clinics_changes_newest_first(client: Client) -> None
         "target_type": "orgs.organization",
         "target_id": clinic.pk,
         "changes": {"name": clinic.name},
+        "created_at": second.created_at.isoformat(timespec="milliseconds").replace(
+            "+00:00", "Z"
+        ),
     }
 
 

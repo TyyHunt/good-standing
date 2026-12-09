@@ -9,6 +9,7 @@ from ninja import NinjaAPI, Schema, Status
 from ninja.errors import ValidationError as InputValidationError
 from ninja.security import django_auth
 
+from apps.audit.api import router as activity_router
 from apps.compliance.api import router as staff_router
 from apps.compliance.api import types_router
 from apps.compliance.services import AlreadyRenewed
@@ -77,6 +78,7 @@ def me_read(request: HttpRequest) -> MeOut:
 
 api.add_router("/organizations", organizations_router)
 api.add_router("/organizations", staff_router)
+api.add_router("/organizations", activity_router)
 api.add_router("/credential-types", types_router)
 
 
