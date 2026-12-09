@@ -5,10 +5,23 @@ from apps.orgs.selectors import membership_for
 from apps.users.models import User
 
 ADMIN_REQUIRED = "Only an admin of this clinic can do that."
+CLINIC_READS = ("activity_list", "credential_list", "staff_list")
+CLINIC_WRITES = (
+    "credential_create",
+    "credential_renew",
+    "credential_update",
+    "staff_create",
+)
 
 
 def can_manage(*, membership: Membership) -> bool:
     return membership.role == Membership.Role.ADMIN
+
+
+def allowed_operations(*, membership: Membership) -> list[str]:
+    if can_manage(membership=membership):
+        return sorted(CLINIC_READS + CLINIC_WRITES)
+    return sorted(CLINIC_READS)
 
 
 def managed_clinic(*, actor: User, organization_id: int) -> Organization:
