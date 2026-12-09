@@ -108,7 +108,7 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 
 ## Compose
 
-- `init` runs `migrate` once and exits. `web` depends on it with `condition: service_completed_successfully`, so it never starts before migrations finish or after they fail.
+- `init` runs `migrate`, `createcachetable` and `seed_demo`, which runs `seed_reference` first, then exits. A second `docker compose up` reruns it and changes no row count. `web` depends on it with `condition: service_completed_successfully`, so it never starts before migrations finish or after they fail.
 - `docker compose up --wait` accepts the exited `init`: it returns 0 once `db` and `web` are healthy and `init` has exited 0. Checked with Compose 5.8.0.
 - For day-to-day work, `docker compose up -d db` starts only Postgres, beside `runserver` and `npm run dev`. `POSTGRES_PORT` moves its host port when 5432 is taken.
 
@@ -125,6 +125,14 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - TanStack Router's `Link` writes `aria-current="page"` itself when active, and by default matches search params partially, so a link with `search={{}}` is active on every filtered view. The filter links set `activeOptions={{ exact: true }}`.
 - With `placeholderData: keepPreviousData`, TanStack Query keeps the previous rows while a new filter loads and reports `isPlaceholderData`; the dashboard shows "Loading ... credentials" in that window so old rows never sit under a new label.
 - Chromium makes a scroll container keyboard-focusable on its own; Safari does not, and Biome's `noNoninteractiveTabindex` refuses `tabIndex={0}` on a non-interactive element. The credential table fits 390 pixels instead: the identifier column hides below Tailwind's `sm` breakpoint and cells wrap.
+
+## Roles and the demo
+
+- django-ninja 1.8.0 throttles an operation through `throttle=`. `ninja.throttling.AnonRateThrottle` keeps its history in Django's default cache, the database cache the three workers share, and answers 429 with `{"detail": "Too many requests."}`. It counts any request whose `request.auth` is unset, so on an operation with `auth=None` it counts every caller.
+- With `NINJA_NUM_PROXIES` unset, the throttle keys on the whole `X-Forwarded-For` header when one is present (`ninja/throttling.py`, `get_ident`), and a caller sets that header. The app sets `NINJA_NUM_PROXIES = 0`, so the key is the connection's address.
+- Ninja views are exempt from Django's CSRF middleware, and an operation with `auth=None` runs no CSRF check. `demo_session_create` calls `ninja.utils.check_csrf` itself, so another site cannot sign a visitor out of their own session and into the demo.
+- `login(request, user, backend=...)` rotates the session key and the CSRF token, so a demo session keeps nothing from the visitor's earlier one.
+- allauth 65.22.0 has no single hook for account changes. Its adapter's `clean_password(password, user)` runs for a password change, a first password and a reset. `clean_email(email)` runs for adding or changing an address and is passed no user, but the adapter's `request` is the current request (`allauth.core.context`), so it reads who is signed in. The demo viewer has no email address rows, so there is none to remove, verify or make primary.
 
 ## Writes and typed errors
 

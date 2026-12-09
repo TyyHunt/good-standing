@@ -2,13 +2,14 @@ import datetime as dt
 from typing import Any
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 from django.utils import timezone
 
 from apps.compliance.models import Credential, CredentialType, StaffMember
-from apps.orgs.models import Membership, Organization
+from apps.orgs.models import DEMO_VIEWER_EMAIL, Membership, Organization
 
 DEMO_CLINIC = "Demo clinic"
 FIRST_NAMES = (
@@ -56,6 +57,13 @@ class Command(BaseCommand):
         today = timezone.localdate()
         clinic, _ = Organization.objects.get_or_create(
             is_demo=True, defaults={"name": DEMO_CLINIC}
+        )
+        viewer, _ = get_user_model().objects.get_or_create(
+            email=DEMO_VIEWER_EMAIL,
+            defaults={"username": DEMO_VIEWER_EMAIL, "password": make_password(None)},
+        )
+        Membership.objects.update_or_create(
+            user=viewer, organization=clinic, defaults={"role": Membership.Role.VIEWER}
         )
         if options["admin_email"]:
             user = (

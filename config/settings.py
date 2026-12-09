@@ -12,6 +12,7 @@ DEBUG = env.debug
 ALLOWED_HOSTS = env.allowed_hosts
 COMMIT_SHA = env.commit_sha
 SIGNUP_OPEN = env.signup_open
+DEMO_ENABLED = env.demo_enabled
 
 SECURE_SSL_REDIRECT = env.secure_ssl_redirect
 SESSION_COOKIE_SECURE = env.session_cookie_secure
@@ -51,6 +52,7 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_RATE_LIMITS = env.rate_limits
+NINJA_NUM_PROXIES = 0
 
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)
