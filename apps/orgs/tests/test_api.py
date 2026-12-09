@@ -27,6 +27,15 @@ def test_creating_a_clinic_makes_the_creator_its_admin(client: Client) -> None:
         "id": clinic.pk,
         "name": "Northside Clinic",
         "role": "admin",
+        "can": [
+            "activity_list",
+            "credential_create",
+            "credential_list",
+            "credential_renew",
+            "credential_update",
+            "staff_create",
+            "staff_list",
+        ],
     }
     membership = Membership.objects.get(organization=clinic)
     assert membership.user == user
