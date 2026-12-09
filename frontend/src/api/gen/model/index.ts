@@ -1,4 +1,6 @@
 
+export * from './activityOut';
+export * from './activityOutChanges';
 export * from './credentialChangeIn';
 export * from './credentialIn';
 export * from './credentialListOut';
