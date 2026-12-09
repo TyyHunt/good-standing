@@ -11,6 +11,7 @@ import { getAllauthBrowserV1Config } from "./api/allauth/configuration/configura
 import { meRead } from "./api/gen/accounts/accounts.ts";
 import type { CredentialStatus } from "./api/gen/model/credentialStatus.ts";
 import { isCredentialStatus } from "./components/Credentials.tsx";
+import { RequireOperation } from "./components/RequireOperation.tsx";
 import { AddStaff } from "./pages/AddStaff.tsx";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
 import { AddCredential, EditCredential, RenewCredential } from "./pages/CredentialForms.tsx";
@@ -136,25 +137,41 @@ const staffRoute = createRoute({
 const addStaffRoute = createRoute({
   getParentRoute: () => clinicRoute,
   path: "/staff/new",
-  component: AddStaff,
+  component: () => (
+    <RequireOperation operation="staff_create" title="Add a staff member">
+      <AddStaff />
+    </RequireOperation>
+  ),
 });
 
 const addCredentialRoute = createRoute({
   getParentRoute: () => clinicRoute,
   path: "/credentials/new",
-  component: AddCredential,
+  component: () => (
+    <RequireOperation operation="credential_create" title="Add a credential">
+      <AddCredential />
+    </RequireOperation>
+  ),
 });
 
 const editCredentialRoute = createRoute({
   getParentRoute: () => clinicRoute,
   path: "/credentials/$credentialId/edit",
-  component: EditCredential,
+  component: () => (
+    <RequireOperation operation="credential_update" title="Edit a credential">
+      <EditCredential />
+    </RequireOperation>
+  ),
 });
 
 const renewCredentialRoute = createRoute({
   getParentRoute: () => clinicRoute,
   path: "/credentials/$credentialId/renew",
-  component: RenewCredential,
+  component: () => (
+    <RequireOperation operation="credential_renew" title="Renew a credential">
+      <RenewCredential />
+    </RequireOperation>
+  ),
 });
 
 const routeTree = rootRoute.addChildren([

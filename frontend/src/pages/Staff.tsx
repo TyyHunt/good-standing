@@ -18,11 +18,13 @@ export function Staff() {
           Back to the dashboard
         </Link>
       </p>
-      <p className="mt-2">
-        <Link to="/staff/new" className={LINK}>
-          Add a staff member
-        </Link>
-      </p>
+      {clinic.can.includes("staff_create") && (
+        <p className="mt-2">
+          <Link to="/staff/new" className={LINK}>
+            Add a staff member
+          </Link>
+        </p>
+      )}
       <StaffTable clinicId={clinic.id} clinicName={clinic.name} />
     </main>
   );

@@ -38,9 +38,13 @@ export function isCredentialStatus(value: unknown): value is CredentialStatus {
   return STATUSES.some((status) => status === value);
 }
 
-type CredentialsProps = { clinicId: number; status: CredentialStatus | undefined };
+type CredentialsProps = {
+  clinicId: number;
+  status: CredentialStatus | undefined;
+  can: string[];
+};
 
-export function Credentials({ clinicId, status }: CredentialsProps) {
+export function Credentials({ clinicId, status, can }: CredentialsProps) {
   const online = useOnline();
   const router = useRouter();
   const region = useRef<HTMLElement>(null);
@@ -81,6 +85,7 @@ export function Credentials({ clinicId, status }: CredentialsProps) {
         <CredentialView
           data={credentials.data.data}
           status={status}
+          can={can}
           online={online}
           loading={credentials.isPlaceholderData}
         />
@@ -92,12 +97,15 @@ export function Credentials({ clinicId, status }: CredentialsProps) {
 type CredentialViewProps = {
   data: CredentialListOut;
   status: CredentialStatus | undefined;
+  can: string[];
   online: boolean;
   loading: boolean;
 };
 
-function CredentialView({ data, status, online, loading }: CredentialViewProps): ReactNode {
+function CredentialView({ data, status, can, online, loading }: CredentialViewProps): ReactNode {
   const { counts, credentials: rows } = data;
+  const canEdit = can.includes("credential_update");
+  const canRenew = can.includes("credential_renew");
   const total = counts.valid + counts.expiring + counts.expired;
 
   return (
@@ -135,11 +143,13 @@ function CredentialView({ data, status, online, loading }: CredentialViewProps):
           ))}
         </ul>
       </nav>
-      <p className="mt-4">
-        <Link to="/credentials/new" className={LINK}>
-          Add a credential
-        </Link>
-      </p>
+      {can.includes("credential_create") && (
+        <p className="mt-4">
+          <Link to="/credentials/new" className={LINK}>
+            Add a credential
+          </Link>
+        </p>
+      )}
       {loading ? (
         <p role="status" className="mt-6 text-slate-700">
           {status ? `Loading ${LABELS[status].toLowerCase()} credentials` : "Loading credentials"}
@@ -180,9 +190,11 @@ function CredentialView({ data, status, online, loading }: CredentialViewProps):
                 <th scope="col" className="hidden py-2 pr-4 font-semibold sm:table-cell">
                   Identifier
                 </th>
-                <th scope="col" className="py-2 font-semibold">
-                  Actions
-                </th>
+                {(canEdit || canRenew) && (
+                  <th scope="col" className="py-2 font-semibold">
+                    Actions
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -200,24 +212,30 @@ function CredentialView({ data, status, online, loading }: CredentialViewProps):
                   <td className="hidden py-2 pr-4 sm:table-cell">{row.credential_type}</td>
                   <td className="py-2 pr-4 tabular-nums">{row.expires_on}</td>
                   <td className="hidden py-2 pr-4 font-mono sm:table-cell">{row.identifier}</td>
-                  <td className="py-2">
-                    <span className="flex flex-col gap-1 sm:flex-row sm:gap-3">
-                      <Link
-                        to="/credentials/$credentialId/edit"
-                        params={{ credentialId: String(row.id) }}
-                        className={LINK}
-                      >
-                        Edit<span className="sr-only"> {nameOf(row)}</span>
-                      </Link>
-                      <Link
-                        to="/credentials/$credentialId/renew"
-                        params={{ credentialId: String(row.id) }}
-                        className={LINK}
-                      >
-                        Renew<span className="sr-only"> {nameOf(row)}</span>
-                      </Link>
-                    </span>
-                  </td>
+                  {(canEdit || canRenew) && (
+                    <td className="py-2">
+                      <span className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+                        {canEdit && (
+                          <Link
+                            to="/credentials/$credentialId/edit"
+                            params={{ credentialId: String(row.id) }}
+                            className={LINK}
+                          >
+                            Edit<span className="sr-only"> {nameOf(row)}</span>
+                          </Link>
+                        )}
+                        {canRenew && (
+                          <Link
+                            to="/credentials/$credentialId/renew"
+                            params={{ credentialId: String(row.id) }}
+                            className={LINK}
+                          >
+                            Renew<span className="sr-only"> {nameOf(row)}</span>
+                          </Link>
+                        )}
+                      </span>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
