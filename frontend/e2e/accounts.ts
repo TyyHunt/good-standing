@@ -140,3 +140,11 @@ export async function signInToDemoClinic(
   await logIn(page, email);
   await expect(page).toHaveURL("/dashboard");
 }
+
+export async function signInAsDemoViewer(page: Page): Promise<void> {
+  const response = await page.request.post("/api/demo/session", {
+    headers: { "X-CSRFToken": await csrfToken(page.request) },
+  });
+  expect(response.status()).toBe(204);
+  await page.goto("/dashboard");
+}
