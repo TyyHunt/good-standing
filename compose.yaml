@@ -15,6 +15,7 @@ x-app: &app
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
     SIGNUP_OPEN: "true"
+    DEMO_ENABLED: "true"
     RATE_LIMITS: '{"signup": "1000/m/ip", "login": "1000/m/ip", "login_failed": "5/5m/key", "reset_password": "5/m/key"}'
 
 services:
@@ -45,7 +46,7 @@ services:
     command:
       - sh
       - -c
-      - python manage.py migrate --noinput && python manage.py createcachetable
+      - python manage.py migrate --noinput && python manage.py createcachetable && python manage.py seed_demo
     depends_on:
       db:
         condition: service_healthy
