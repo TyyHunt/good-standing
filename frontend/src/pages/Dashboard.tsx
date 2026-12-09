@@ -43,12 +43,17 @@ export function Dashboard() {
         {clinic ? (
           <>
             <h2 className="text-xl font-semibold">{clinic.name}</h2>
+            {clinic.role === "viewer" && (
+              <p className="mt-2 text-slate-700">
+                Read-only: you can view this clinic but not change it.
+              </p>
+            )}
             <p className="mt-2">
               <Link to="/staff" className={LINK}>
                 Staff
               </Link>
             </p>
-            <Credentials clinicId={clinic.id} status={status} />
+            <Credentials clinicId={clinic.id} status={status} can={clinic.can} />
           </>
         ) : (
           <>
