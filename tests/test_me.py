@@ -40,5 +40,14 @@ def test_me_lists_the_users_clinics(client: Client) -> None:
             "id": membership.organization_id,
             "name": "Northside Clinic",
             "role": "admin",
+            "can": [
+                "activity_list",
+                "credential_create",
+                "credential_list",
+                "credential_renew",
+                "credential_update",
+                "staff_create",
+                "staff_list",
+            ],
         }
     ]

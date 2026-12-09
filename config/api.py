@@ -9,12 +9,12 @@ from ninja import NinjaAPI, Schema, Status
 from ninja.errors import ValidationError as InputValidationError
 from ninja.security import django_auth
 
+from apps.audit.api import router as activity_router
 from apps.compliance.api import router as staff_router
 from apps.compliance.api import types_router
 from apps.compliance.services import AlreadyRenewed
-from apps.orgs.api import OrganizationOut
+from apps.orgs.api import OrganizationOut, organization_out
 from apps.orgs.api import router as organizations_router
-from apps.orgs.models import Membership
 from apps.orgs.selectors import memberships_of
 from config.auth import signed_in_user
 from config.schemas import ErrorOut
@@ -71,18 +71,14 @@ def me_read(request: HttpRequest) -> MeOut:
         id=user.pk,
         email=user.email,
         organizations=[
-            OrganizationOut(
-                id=membership.organization_id,
-                name=membership.organization.name,
-                role=Membership.Role(membership.role),
-            )
-            for membership in memberships_of(actor=user)
+            organization_out(membership) for membership in memberships_of(actor=user)
         ],
     )
 
 
 api.add_router("/organizations", organizations_router)
 api.add_router("/organizations", staff_router)
+api.add_router("/organizations", activity_router)
 api.add_router("/credential-types", types_router)
 
 
