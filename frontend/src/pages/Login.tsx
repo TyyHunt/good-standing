@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthLogin } from "../api/allauth/authentication-account/authentication-account.ts";
 import { BUTTON, LINK } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
+import { inFreshSession } from "../freshSession.ts";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
@@ -22,12 +23,14 @@ export function Login() {
   } = useForm<LoginFields>();
 
   const onSubmit = handleSubmit(async (fields) => {
-    const response = await postAllauthBrowserV1AuthLogin(fields).catch(() => undefined);
+    const response = await inFreshSession(() => postAllauthBrowserV1AuthLogin(fields)).catch(
+      () => undefined,
+    );
     if (!response) {
       setError("root", { message: UNREACHABLE });
       return;
     }
-    if (response.status === 200 || response.status === 409) {
+    if (response.status === 200) {
       await navigate({ href: redirect ?? "/dashboard" });
       return;
     }

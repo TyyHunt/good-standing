@@ -165,7 +165,7 @@ def credential_create_endpoint(
 
 @router.patch(
     "/{organization_id}/credentials/{credential_id}",
-    response={200: CredentialSavedOut, **WRITE_ERRORS},
+    response={200: CredentialSavedOut, 409: ErrorOut, **WRITE_ERRORS},
     operation_id="credential_update",
     tags=["credentials"],
 )

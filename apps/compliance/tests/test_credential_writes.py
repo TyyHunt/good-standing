@@ -22,6 +22,7 @@ from apps.compliance.tests.factories import (
 )
 from apps.orgs.models import Membership
 from apps.orgs.tests.factories import MembershipFactory
+from config.api import api
 
 ISSUED = dt.date(2026, 1, 1)
 EXPIRES = dt.date(2028, 1, 1)
@@ -271,3 +272,16 @@ def test_credential_types_are_listed_by_name(client: Client) -> None:
         {"id": earlier.pk, "name": "Basic Life Support"},
         {"id": later.pk, "name": "Tuberculosis screening"},
     ]
+
+
+def test_credential_update_declares_its_conflict() -> None:
+    schema = api.get_openapi_schema()
+
+    update = next(
+        operation
+        for path in schema["paths"].values()
+        for operation in path.values()
+        if operation["operationId"] == "credential_update"
+    )
+
+    assert 409 in update["responses"]

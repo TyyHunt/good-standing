@@ -1,10 +1,23 @@
 import { expect, test } from "@playwright/test";
+import {
+  expectNoAxeViolations,
+  logIn,
+  PASSWORD,
+  uniqueEmail,
+  verifiedAccount,
+} from "./accounts.ts";
 
 test('"View the demo" lands on the seeded dashboard, read-only', { tag: "@smoke" }, async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "View the demo" }).click();
+  await expect(page.getByTestId("commit")).toBeVisible();
+  await expectNoAxeViolations(page);
+  for (let step = 0; step < 3; step += 1) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(page.getByRole("button", { name: "View the demo" })).toBeFocused();
+  await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL("/dashboard");
   await expect(page.getByRole("heading", { name: "Demo clinic" })).toBeVisible();
@@ -39,4 +52,31 @@ test("an unreachable server keeps the visitor on the page", async ({ page }) => 
 
   await expect(page.getByRole("alert")).toHaveText("Could not reach the server. Try again.");
   await expect(page).toHaveURL("/");
+});
+
+test("after the demo, logging in signs in as that account", async ({ page, request }) => {
+  const email = uniqueEmail("after-demo");
+  await verifiedAccount(request, email);
+  await page.goto("/");
+  await page.getByRole("button", { name: "View the demo" }).click();
+  await expect(page).toHaveURL("/dashboard");
+
+  await page.goto("/account/login");
+  await logIn(page, email);
+
+  await expect(page).toHaveURL("/dashboard");
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+});
+
+test("after the demo, signing up starts a new account", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "View the demo" }).click();
+  await expect(page).toHaveURL("/dashboard");
+
+  await page.goto("/account/signup");
+  await page.getByLabel("Email").fill(uniqueEmail("signup-after-demo"));
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign up" }).click();
+
+  await expect(page).toHaveURL("/account/verify-email");
 });

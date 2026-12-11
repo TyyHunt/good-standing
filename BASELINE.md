@@ -6,8 +6,8 @@ Measured numbers for the budgets the project holds, and for the build itself. A 
 
 | Budget | Ceiling | Measured | How | Date |
 |---|---|---|---|---|
-| Entry JavaScript, gzip | 200 kB | 124.5 kB | `npm run bundle`, which fails CI over the ceiling | 2026-12-08 |
-| Entry CSS, gzip | 30 kB | 3.2 kB | `npm run bundle` | 2026-12-08 |
+| Entry JavaScript, gzip | 200 kB | 125.8 kB | `npm run bundle`, which fails CI over the ceiling | 2026-12-11 |
+| Entry CSS, gzip | 30 kB | 3.2 kB | `npm run bundle` | 2026-12-11 |
 
 ## Image
 
@@ -16,7 +16,7 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 | Measure | Value | How | Date |
 |---|---|---|---|
 | Cold build | 53 s | `docker compose build --no-cache web` | 2026-11-24 |
-| Image size | 138 MB | `docker image inspect good-standing:local` | 2026-12-08 |
+| Image size | 138 MB | `docker image inspect good-standing:local` | 2026-12-11 |
 | Stack start to healthy | 7 s | `docker compose up -d --wait` with the database already running | 2026-11-24 |
 
 ## Data, local
@@ -46,9 +46,9 @@ Default Lighthouse 13.6.0 runs against pages at `http://localhost:8000`, served 
 
 | Page | Metric | Budget | Local image | Date |
 |---|---|---|---|---|
-| Landing | Largest Contentful Paint | 2.5 s | 0.8 s | 2026-12-08 |
-| Landing | Cumulative Layout Shift | 0.1 | 0 | 2026-12-08 |
-| Landing | Total Blocking Time | 200 ms | 0 ms | 2026-12-08 |
+| Landing | Largest Contentful Paint | 2.5 s | 0.8 s | 2026-12-11 |
+| Landing | Cumulative Layout Shift | 0.1 | 0 | 2026-12-11 |
+| Landing | Total Blocking Time | 200 ms | 0 ms | 2026-12-11 |
 | Dashboard, through the demo | Largest Contentful Paint | 2.5 s | 0.6 s | 2026-12-11 |
 | Dashboard, through the demo | Cumulative Layout Shift | 0.1 | 0 | 2026-12-11 |
 | Dashboard, through the demo | Total Blocking Time | 200 ms | 1 ms | 2026-12-11 |
