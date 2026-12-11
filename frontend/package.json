@@ -12,6 +12,7 @@
     "lint": "biome ci .",
     "test": "vitest run",
     "bundle": "node scripts/check-bundle.ts",
+    "timings": "node scripts/dashboard-timings.ts",
     "generate": "orval --config orval.config.ts"
   },
   "dependencies": {

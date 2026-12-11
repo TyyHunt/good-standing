@@ -34,6 +34,8 @@ test("the filter and the table work by keyboard", async ({ page, request }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Staff" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Activity" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: /^All/ })).toBeFocused();
   for (let step = 0; step < 3; step += 1) {
     await page.keyboard.press("Tab");

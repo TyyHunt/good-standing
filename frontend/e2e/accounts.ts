@@ -132,13 +132,14 @@ export async function signInToDemoClinic(
   page: Page,
   request: APIRequestContext,
   prefix: string,
-): Promise<void> {
+): Promise<string> {
   const email = uniqueEmail(prefix);
   await verifiedAccount(request, email);
   joinDemoClinic(email);
   await page.goto("/account/login");
   await logIn(page, email);
   await expect(page).toHaveURL("/dashboard");
+  return email;
 }
 
 export async function signInAsDemoViewer(page: Page): Promise<void> {

@@ -16,11 +16,15 @@ cd good-standing
 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
 ```
 
-Open http://localhost:8000. The page shows the commit the image was built from and whether the database answered. Sign up there: the verification link lands in Mailpit at http://localhost:8025, and once you are in, the dashboard offers to set up your clinic. For a clinic full of synthetic staff, run `docker compose exec web python manage.py seed_demo --admin-email <your email>`.
+Open http://localhost:8000 and choose **View the demo** to look around a sample clinic with synthetic staff, read-only. The page also shows the commit the image was built from and whether the database answered. To make your own clinic, sign up there: the verification link lands in Mailpit at http://localhost:8025, and once you are in, the dashboard offers to set up your clinic. For a clinic full of synthetic staff, run `docker compose exec web python manage.py seed_demo --admin-email <your email>`.
 
 ## Screens
 
 Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against the seeded demo clinic.
+
+![The landing page with View the demo](docs/screens/home.png)
+
+![The demo clinic's dashboard as its read-only viewer](docs/screens/demo.png)
 
 ![The dashboard: status counts, a status filter and the clinic's credentials, soonest expiry first](docs/screens/dashboard.png)
 
@@ -30,12 +34,14 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 
 ![The staff list](docs/screens/staff.png)
 
+![The clinic's activity, newest first, with who made each change](docs/screens/activity.png)
+
 ## What is proven, and where
 
 | Claim | Proven by | CI job |
 |---|---|---|
 | The built image serves the commit it was built from, and the page loads with no console errors under its content security policy | [frontend/e2e/meta.spec.ts](frontend/e2e/meta.spec.ts) | `image-smoke` |
-| `/api/meta` reports the database, and answers 503 when it is down | [tests/test_meta.py](tests/test_meta.py) | `python` |
+| `/api/meta` reports the database, answers 503 when it is down, and says whether the demo is on | [tests/test_meta.py](tests/test_meta.py) | `python` |
 | Every client route gets the app shell, and its scripts carry the request's CSP nonce | [tests/test_spa.py](tests/test_spa.py) | `python` |
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, one successor per credential and never itself, and one demo clinic. A renewal never blocks deleting its staff member or clinic | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
@@ -64,6 +70,8 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 | An admin adds a staff member by keyboard and sees them in the list. A duplicate email shows the server's message beside the field and announces it, and a refusal, offline and an unreachable server each have a designed state | [frontend/e2e/staff-form.spec.ts](frontend/e2e/staff-form.spec.ts) | `image-smoke` |
 | An admin adds, edits and renews a credential by keyboard, and the dashboard shows each change. A second renewal of one credential says it was already renewed, an expiry before issue shows the server's message beside the field, a clinic with no staff, an unreachable server and offline each have a designed state, and axe finds no violations | [frontend/e2e/credential-forms.spec.ts](frontend/e2e/credential-forms.spec.ts) | `image-smoke` |
 | A viewer sees no write control on the dashboard or the staff list and is told the clinic is read-only, a form opened by its address says only an admin can, and a hand-made POST from the viewer's session still gets 403. An admin sees every control, and axe finds no violations | [frontend/e2e/roles.spec.ts](frontend/e2e/roles.spec.ts) | `image-smoke` |
+| "View the demo" on the built image opens the seeded demo clinic's dashboard, read-only. A refused or unreachable demo visit says why and stays on the page | [frontend/e2e/demo.spec.ts](frontend/e2e/demo.spec.ts) | `image-smoke` |
+| A clinic's activity page is reached by keyboard and shows who made each change. No activity, an unreachable server and offline each have a designed state, and axe finds no violations | [frontend/e2e/activity.spec.ts](frontend/e2e/activity.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |
 | The server log holds no errors and no verification or reset key | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Server log" step | `image-smoke` |

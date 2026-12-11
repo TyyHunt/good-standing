@@ -17,7 +17,7 @@ test("serves the commit it was built from", { tag: "@smoke" }, async ({ page, re
 
   const meta = await request.get("/api/meta");
   expect(meta.status()).toBe(200);
-  expect(await meta.json()).toEqual({ commit: expectedCommit, database: "ok" });
+  expect(await meta.json()).toEqual({ commit: expectedCommit, database: "ok", demo: true });
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Good Standing" })).toBeVisible();

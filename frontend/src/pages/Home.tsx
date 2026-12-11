@@ -1,5 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { demoSessionCreate } from "../api/gen/demo/demo.ts";
 import { useMetaRead } from "../api/gen/meta/meta.ts";
+import { BUTTON } from "../classes.ts";
+import { UNREACHABLE } from "../serverErrors.ts";
 
 export function Home() {
   return (
@@ -22,8 +26,52 @@ export function Home() {
           Sign up
         </Link>
       </p>
+      <ViewTheDemo />
       <ServerStatus />
     </main>
+  );
+}
+
+function ViewTheDemo() {
+  const meta = useMetaRead();
+  const navigate = useNavigate();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
+
+  if (!meta.data?.data.demo) {
+    return null;
+  }
+
+  async function view() {
+    setPending(true);
+    setError(undefined);
+    const response = await demoSessionCreate().catch(() => undefined);
+    setPending(false);
+    if (response?.status === 204) {
+      await navigate({ to: "/dashboard" });
+      return;
+    }
+    setError(
+      !response
+        ? UNREACHABLE
+        : response.status === 429
+          ? "Too many demo visits from here. Wait a minute and try again."
+          : "The demo is not available right now.",
+    );
+  }
+
+  return (
+    <div className="mt-8">
+      <button type="button" onClick={() => void view()} disabled={pending} className={BUTTON}>
+        View the demo
+      </button>
+      <p className="mt-2 text-slate-700">A sample clinic with synthetic staff, read-only.</p>
+      {error && (
+        <p role="alert" className="mt-3 text-red-700">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

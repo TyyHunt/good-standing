@@ -12,6 +12,7 @@ import { meRead } from "./api/gen/accounts/accounts.ts";
 import type { CredentialStatus } from "./api/gen/model/credentialStatus.ts";
 import { isCredentialStatus } from "./components/Credentials.tsx";
 import { RequireOperation } from "./components/RequireOperation.tsx";
+import { Activity } from "./pages/Activity.tsx";
 import { AddStaff } from "./pages/AddStaff.tsx";
 import { CheckEmail } from "./pages/CheckEmail.tsx";
 import { AddCredential, EditCredential, RenewCredential } from "./pages/CredentialForms.tsx";
@@ -134,6 +135,12 @@ const staffRoute = createRoute({
   component: Staff,
 });
 
+const activityRoute = createRoute({
+  getParentRoute: () => clinicRoute,
+  path: "/activity",
+  component: Activity,
+});
+
 const addStaffRoute = createRoute({
   getParentRoute: () => clinicRoute,
   path: "/staff/new",
@@ -187,6 +194,7 @@ const routeTree = rootRoute.addChildren([
     onboardingRoute,
     clinicRoute.addChildren([
       staffRoute,
+      activityRoute,
       addStaffRoute,
       addCredentialRoute,
       editCredentialRoute,

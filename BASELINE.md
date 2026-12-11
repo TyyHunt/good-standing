@@ -42,14 +42,19 @@ Measured on GitHub's `ubuntu-24.04` runner, run 48112777238, with the sign-up jo
 
 ## Page timings, local image
 
-A default Lighthouse 13.6.0 run against `http://localhost:8000/`, served by the image under `compose.yaml`. The defaults are a mobile form factor with simulated throttling: 150 ms round trip, 1,638.4 Kbps throughput and a 4x CPU slowdown. These are local image numbers, not field data from a host. They are checked at each release, not in CI.
+Default Lighthouse 13.6.0 runs against pages at `http://localhost:8000`, served by the image under `compose.yaml`. The defaults are a mobile form factor with simulated throttling: 150 ms round trip, 1,638.4 Kbps throughput and a 4x CPU slowdown. These are local image numbers, not field data from a host. They are checked at each release, not in CI.
 
-| Metric | Budget | Local image | Date |
-|---|---|---|---|
-| Largest Contentful Paint | 2.5 s | 0.8 s | 2026-12-08 |
-| Cumulative Layout Shift | 0.1 | 0 | 2026-12-08 |
-| Total Blocking Time | 200 ms | 0 ms | 2026-12-08 |
+| Page | Metric | Budget | Local image | Date |
+|---|---|---|---|---|
+| Landing | Largest Contentful Paint | 2.5 s | 0.8 s | 2026-12-08 |
+| Landing | Cumulative Layout Shift | 0.1 | 0 | 2026-12-08 |
+| Landing | Total Blocking Time | 200 ms | 0 ms | 2026-12-08 |
+| Dashboard, through the demo | Largest Contentful Paint | 2.5 s | 0.6 s | 2026-12-11 |
+| Dashboard, through the demo | Cumulative Layout Shift | 0.1 | 0 | 2026-12-11 |
+| Dashboard, through the demo | Total Blocking Time | 200 ms | 1 ms | 2026-12-11 |
 
 Category scores on the same run: performance 100, accessibility 100, best practices 100, SEO 91. The SEO miss is `robots.txt`, which waits for a host.
 
 To repeat it: `COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build -d --wait`, then `npx lighthouse@13.6.0 http://localhost:8000/ --chrome-flags="--headless=new"`.
+
+The dashboard needs a session, so `npm run timings` in `frontend/` signs in with "View the demo" in Playwright's Chromium, then runs the same Lighthouse defaults on `/dashboard` in that browser with `--disable-storage-reset`. It fails when Lighthouse ends anywhere but the dashboard, or when a metric is over its budget.
