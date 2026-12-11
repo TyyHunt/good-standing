@@ -48,9 +48,12 @@ export function Dashboard() {
                 Read-only: you can view this clinic but not change it.
               </p>
             )}
-            <p className="mt-2">
+            <p className="mt-2 flex gap-6">
               <Link to="/staff" className={LINK}>
                 Staff
+              </Link>
+              <Link to="/activity" className={LINK}>
+                Activity
               </Link>
             </p>
             <Credentials clinicId={clinic.id} status={status} can={clinic.can} />
