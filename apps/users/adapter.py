@@ -6,13 +6,21 @@ from django.http import HttpRequest
 
 from apps.orgs.permissions import DEMO_READ_ONLY, is_demo_viewer
 
+MANAGE_EMAIL = "headless:browser:account:manage_email"
+
 
 class AccountAdapter(DefaultAccountAdapter):
     def is_open_for_signup(self, request: HttpRequest) -> bool:
         return settings.SIGNUP_OPEN
 
     def clean_email(self, email: str) -> str:
-        if self.request is not None and is_demo_viewer(user=self.request.user):
+        request = self.request
+        if (
+            request is not None
+            and request.resolver_match is not None
+            and request.resolver_match.view_name == MANAGE_EMAIL
+            and is_demo_viewer(user=request.user)
+        ):
             raise ValidationError(DEMO_READ_ONLY, code="demo_read_only")
         return super().clean_email(email)
 
