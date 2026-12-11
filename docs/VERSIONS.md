@@ -23,8 +23,8 @@ Every version below is the one in a committed lockfile, checked on the date give
 | whitenoise | 6.12.0 | 2026-11-24 | Serves the collected static files with compressed, hashed names. |
 | django-vite | 3.2.0 | 2026-11-24 | |
 | gunicorn | 27.0.1 | 2026-11-24 | |
-| celery | 5.7.0 | 2026-11-24 | Not used yet. |
-| redis | 8.1.0 | 2026-11-24 | Not used yet. |
+| celery | 5.7.0 | 2026-12-11 | Installed with the `redis` extra, which brings kombu's `redis` extra: `redis` and `packaging` 26.3. kombu's Redis transport imports `packaging`; without the extra the worker in the image failed with `ModuleNotFoundError`, while the tests passed because the dev tools install it. It ships no type hints, so mypy follows its source, and `config.celery` and `tests.test_celery` allow calls to its untyped functions. |
+| redis | 8.1.0 | 2026-12-11 | The Celery broker client, talking to Valkey. kombu's extra allows `>=6.4.0,<9.0.0`. |
 | django-structlog | 11.0.0 | 2026-11-24 | Not used yet. |
 | pytest-django | 4.14.0 | 2026-12-07 | Its metadata lists Django 5.2 and 6.0 only. The suite passes on Django 6.1.4 with warnings as errors. |
 | pytest | 9.2.0 | 2026-11-24 | |
@@ -105,12 +105,15 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 | actions/setup-node | v7.1.0 | 2026-11-24 | Pinned to `949feb2413d6458794dcd2491c4babbbce0c15c1`. |
 | actions/upload-artifact | v7.0.2 | 2026-11-24 | Pinned to `cf430e030ddbb5b0abf93d22962f4752f3646cd9`. |
 | Lighthouse | 13.6.0 | 2026-11-24 | Run with `npx` for `BASELINE.md`. Not a dependency. |
+| Valkey | `valkey/valkey:9.2.2` | 2026-12-11 | The newest release tag on Docker Hub. The Celery broker in Compose, on 6379. |
 
 ## Compose
 
 - `init` runs `migrate`, `createcachetable` and `seed_demo`, which runs `seed_reference` first, then exits. A second `docker compose up` reruns it and changes no row count. `web` depends on it with `condition: service_completed_successfully`, so it never starts before migrations finish or after they fail.
 - `docker compose up --wait` accepts the exited `init`: it returns 0 once `db` and `web` are healthy and `init` has exited 0. Checked with Compose 5.8.0.
-- For day-to-day work, `docker compose up -d db` starts only Postgres, beside `runserver` and `npm run dev`. `POSTGRES_PORT` moves its host port when 5432 is taken.
+- For day-to-day work, `docker compose up -d db valkey mailpit` starts the services beside `runserver` and `npm run dev`. `POSTGRES_PORT` moves Postgres's host port when 5432 is taken.
+- `worker` and `beat` run the web image with a `celery --app config` command and wait for `init` and a healthy `valkey`. Beat keeps its schedule in `/tmp/celerybeat-schedule`: the image's `app` user cannot write to `/app`, and Celery's periodic-tasks guide says only one beat may run for a schedule. `docker compose up --wait` returned 0 while a worker that exited a second later was still starting, so `image-smoke` pings the worker and checks beat after the browser tests.
+- `config/celery.py` follows Celery 5.7's "First steps with Django": `config_from_object("django.conf:settings", namespace="CELERY")` and `autodiscover_tasks()`, with `config/__init__.py` importing the app so `@shared_task` binds to it. The test settings set `CELERY_TASK_ALWAYS_EAGER` and `CELERY_TASK_EAGER_PROPAGATES`.
 
 ## GitHub
 

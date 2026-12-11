@@ -164,6 +164,11 @@ jobs:
         env:
           SEED_DEMO_COMMAND: docker compose exec -T web python manage.py seed_demo
         run: npx playwright test --grep-invert @smoke
+      - name: Worker and beat
+        if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
+        run: |
+          docker compose exec -T worker celery --app config inspect ping --timeout 10
+          test "$(docker compose ps --status running --format '{{.Service}}' beat)" = beat
       - name: Server log
         if: ${{ !cancelled() && steps.stack.outcome == 'success' }}
         run: |
