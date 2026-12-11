@@ -95,6 +95,7 @@ class Command(BaseCommand):
                 Credential.objects.update_or_create(
                     staff_member=staff_member,
                     identifier=f"DEMO-{number + 1:04d}-{slot + 1}",
+                    supersedes__isnull=True,
                     defaults={
                         "credential_type": types[(number + slot) % len(types)],
                         "issued_on": expires_on - dt.timedelta(days=730),
