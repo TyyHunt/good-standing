@@ -119,3 +119,23 @@ def test_seed_demo_finds_a_renamed_demo_clinic() -> None:
     call_command("seed_demo", staff=1)
 
     assert Organization.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_seed_demo_runs_again_after_a_renewal_keeps_the_identifier() -> None:
+    call_command("seed_demo", staff=1)
+    original = Credential.objects.order_by("id").first()
+    assert original is not None
+    Credential.objects.create(
+        staff_member=original.staff_member,
+        credential_type=original.credential_type,
+        identifier=original.identifier,
+        issued_on=original.expires_on,
+        expires_on=original.expires_on + dt.timedelta(days=730),
+        supersedes=original,
+    )
+    first = row_counts()
+
+    call_command("seed_demo", staff=1)
+
+    assert row_counts() == first

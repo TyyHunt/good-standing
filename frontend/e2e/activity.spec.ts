@@ -30,33 +30,46 @@ test("an admin reaches the activity page by keyboard and sees their change", asy
   await expectNoAxeViolations(page);
 });
 
-test("the activity page says when there is nothing yet and when it cannot load", async ({
+const ACTIVITY = "**/api/organizations/*/activity";
+
+const EVENT = {
+  id: 1,
+  action: "staff.created",
+  actor: "admin@example.com",
+  target_type: "compliance.staffmember",
+  target_id: 1,
+  changes: { full_name: "Robin Reyes" },
+  created_at: "2026-12-01T09:30:00Z",
+};
+
+test("the activity page keeps what it loaded offline, and says when it is empty or failed", async ({
   page,
+  context,
 }) => {
   await signInAsDemoViewer(page);
-  await page.route("**/api/organizations/*/activity", (route) => route.fulfill({ json: [] }));
+  await page.route(ACTIVITY, (route) => route.fulfill({ json: [EVENT] }));
   await page.goto("/activity");
-  await expect(page.getByText("No activity yet.")).toBeVisible();
-
-  await page.unroute("**/api/organizations/*/activity");
-  await page.route("**/api/organizations/*/activity", (route) => route.abort());
-  await page.reload();
-  await expect(page.getByRole("alert")).toHaveText("Could not load the activity.");
-  await page.unroute("**/api/organizations/*/activity");
-  await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
-  await expectNoAxeViolations(page);
-});
-
-test("offline keeps what was loaded and says so", async ({ page, context }) => {
-  await signInAsDemoViewer(page);
-  await page.goto("/activity");
-  await expect(page.getByRole("heading", { name: "Activity" })).toBeVisible();
+  const row = page.getByRole("row").filter({ hasText: "Added a staff member: Robin Reyes" });
+  await expect(row).toBeVisible();
 
   await context.setOffline(true);
-
   await expect(
     page.getByText("You are offline. The list shows what was last loaded."),
   ).toBeVisible();
+  await expect(row).toBeVisible();
   await context.setOffline(false);
+
+  await page.unroute(ACTIVITY);
+  await page.route(ACTIVITY, (route) => route.fulfill({ json: [] }));
+  await page.reload();
+  await expect(page.getByText("No activity yet.")).toBeVisible();
+
+  await page.unroute(ACTIVITY);
+  await page.route(ACTIVITY, (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("alert")).toHaveText("Could not load the activity.");
+  await page.unroute(ACTIVITY);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expectNoAxeViolations(page);
 });

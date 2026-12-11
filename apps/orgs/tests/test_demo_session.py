@@ -12,6 +12,8 @@ DEMO_SESSION = "/api/demo/session"
 CONFIG = "/_allauth/browser/v1/config"
 PASSWORD_CHANGE = "/_allauth/browser/v1/account/password/change"
 EMAIL = "/_allauth/browser/v1/account/email"
+SIGNUP = "/_allauth/browser/v1/auth/signup"
+PASSWORD_REQUEST = "/_allauth/browser/v1/auth/password/request"
 
 
 @pytest.fixture
@@ -111,3 +113,32 @@ def test_the_demo_viewer_cannot_add_an_email(client: Client, demo: None) -> None
     assert response.status_code == 400
     assert [error["message"] for error in response.json()["errors"]] == [DEMO_READ_ONLY]
     assert not EmailAddress.objects.exists()
+
+
+def test_signing_up_from_a_demo_session_is_a_conflict(
+    client: Client, demo: None
+) -> None:
+    client.post(DEMO_SESSION)
+
+    response = client.post(
+        SIGNUP,
+        {"email": "someone@example.com", "password": "a-fresh-and-long-passphrase"},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 409
+    assert not User.objects.filter(email="someone@example.com").exists()
+
+
+def test_a_demo_session_can_request_a_password_reset(
+    client: Client, demo: None
+) -> None:
+    client.post(DEMO_SESSION)
+
+    response = client.post(
+        PASSWORD_REQUEST,
+        {"email": "someone@example.com"},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 200
