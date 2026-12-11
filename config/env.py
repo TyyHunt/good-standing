@@ -18,6 +18,7 @@ class Env(BaseSettings):
     rate_limits: dict[str, str] = {}
     email_host: str = "localhost"
     email_port: int = 25
+    celery_broker_url: str = "redis://localhost:6379/0"
 
 
 env = Env()
