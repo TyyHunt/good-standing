@@ -349,6 +349,11 @@ export type credentialUpdateResponse404 = {
   status: 404
 }
 
+export type credentialUpdateResponse409 = {
+  data: ErrorOut
+  status: 409
+}
+
 export type credentialUpdateResponse422 = {
   data: ErrorsOut
   status: 422
@@ -357,7 +362,7 @@ export type credentialUpdateResponse422 = {
 export type credentialUpdateResponseSuccess = (credentialUpdateResponse200) & {
   headers: Headers;
 };
-export type credentialUpdateResponseError = (credentialUpdateResponse400 | credentialUpdateResponse401 | credentialUpdateResponse403 | credentialUpdateResponse404 | credentialUpdateResponse422) & {
+export type credentialUpdateResponseError = (credentialUpdateResponse400 | credentialUpdateResponse401 | credentialUpdateResponse403 | credentialUpdateResponse404 | credentialUpdateResponse409 | credentialUpdateResponse422) & {
   headers: Headers;
 };
 
