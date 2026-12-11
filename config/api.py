@@ -29,6 +29,7 @@ DatabaseStatus = Literal["ok", "unavailable"]
 class MetaOut(Schema):
     commit: str
     database: DatabaseStatus
+    demo: bool
 
 
 def database_status() -> DatabaseStatus:
@@ -50,7 +51,12 @@ def database_status() -> DatabaseStatus:
 def meta_read(request: HttpRequest) -> Status[MetaOut]:
     database = database_status()
     status = 200 if database == "ok" else 503
-    return Status(status, MetaOut(commit=settings.COMMIT_SHA, database=database))
+    return Status(
+        status,
+        MetaOut(
+            commit=settings.COMMIT_SHA, database=database, demo=settings.DEMO_ENABLED
+        ),
+    )
 
 
 class MeOut(Schema):

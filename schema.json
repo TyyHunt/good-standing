@@ -890,11 +890,16 @@
             ],
             "title": "Database",
             "type": "string"
+          },
+          "demo": {
+            "title": "Demo",
+            "type": "boolean"
           }
         },
         "required": [
           "commit",
-          "database"
+          "database",
+          "demo"
         ],
         "title": "MetaOut",
         "type": "object"
