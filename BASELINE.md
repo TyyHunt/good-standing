@@ -17,7 +17,7 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 |---|---|---|---|
 | Cold build | 53 s | `docker compose build --no-cache web` | 2026-11-24 |
 | Image size | 138 MB | `docker image inspect good-standing:local` | 2026-12-11 |
-| Stack start to healthy | 7 s | `docker compose up -d --wait` with the database already running | 2026-11-24 |
+| Stack start to healthy | 9 s | `docker compose up -d --wait` with the database already running, now with Valkey, the worker and beat | 2026-12-11 |
 
 ## Data, local
 
