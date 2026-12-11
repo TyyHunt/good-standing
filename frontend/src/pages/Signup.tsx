@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { postAllauthBrowserV1AuthSignup } from "../api/allauth/authentication-account/authentication-account.ts";
 import { BUTTON, LINK } from "../classes.ts";
 import { TextField } from "../components/TextField.tsx";
+import { inFreshSession } from "../freshSession.ts";
 import { showServerErrors, UNREACHABLE } from "../serverErrors.ts";
 import { useOnline } from "../useOnline.ts";
 
@@ -23,7 +24,9 @@ export function Signup() {
   } = useForm<SignupFields>();
 
   const onSubmit = handleSubmit(async (fields) => {
-    const response = await postAllauthBrowserV1AuthSignup(fields).catch(() => undefined);
+    const response = await inFreshSession(() => postAllauthBrowserV1AuthSignup(fields)).catch(
+      () => undefined,
+    );
     if (!response) {
       setError("root", { message: UNREACHABLE });
       return;
@@ -32,7 +35,7 @@ export function Signup() {
       await navigate({ to: "/account/verify-email" });
       return;
     }
-    if (response.status === 200 || response.status === 409) {
+    if (response.status === 200) {
       await navigate({ to: "/dashboard" });
       return;
     }
