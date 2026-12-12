@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote
 
 from celery.schedules import crontab
@@ -174,14 +175,16 @@ if DEBUG:
     SECURE_CSP["img-src"].append(VITE_DEV_SERVER)
     SECURE_CSP["connect-src"] += [VITE_DEV_SERVER, "ws://localhost:5173"]
 
-MAILERS = {
+MAILERS: dict[str, dict[str, Any]] = {
     "default": {
         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {"host": env.email_host, "port": env.email_port},
+        "OPTIONS": {"host": env.email_host, "port": env.email_port, "timeout": 10},
     },
 }
 
 CELERY_BROKER_URL = env.celery_broker_url
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_BEAT_SCHEDULE = {
     "enqueue-due-reminders": {
         "task": "apps.compliance.tasks.enqueue_due_reminders",
