@@ -65,6 +65,18 @@ export async function emailedLink(
   return link;
 }
 
+export async function messagesTo(
+  request: APIRequestContext,
+  email: string,
+  subject: string,
+): Promise<number> {
+  const response = await request.get(`${MAILPIT_URL}/api/v1/search`, {
+    params: { query: `to:"${email}"` },
+  });
+  const { messages } = (await response.json()) as { messages: { Subject: string }[] };
+  return messages.filter((message) => message.Subject === subject).length;
+}
+
 export async function signUp(request: APIRequestContext, email: string): Promise<void> {
   expect(await post(request, "/auth/signup", { email, password: PASSWORD })).toBe(401);
 }
