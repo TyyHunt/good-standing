@@ -48,7 +48,7 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, one successor per credential and never itself, and one demo clinic. A renewal never blocks deleting its staff member or clinic | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
 | The reference data, the demo clinic and its read-only viewer come from `seed_reference` and `seed_demo`, which Compose's `init` runs at every start, and a second run of either changes no row count, even after a name or email is edited to another letter case or a demo credential is renewed under the same identifier | [apps/compliance/tests/test_seeds.py](apps/compliance/tests/test_seeds.py) | `python` |
-| Reminders go to a clinic's admins at 30 and 7 days before a credential expires, once per credential and threshold: two runs for one date or a task run twice send one email, a unique constraint backs it, a rolled-back transaction enqueues nothing, an emptied broker loses nothing, a failed send retries, demo-clinic reminders are never sent, and with `REMINDERS_SEND_ENABLED` off nothing leaves the app. The nightly beat entry names a registered task | [apps/compliance/tests/test_reminders.py](apps/compliance/tests/test_reminders.py) | `python` |
+| Reminders go to a clinic's admins at 30 and 7 days before a credential expires, once per credential and threshold: two runs for one date or a task run twice send one email, a unique constraint backs it, a rolled-back transaction enqueues nothing, an emptied broker loses nothing, a failed or timed-out send retries, editing a credential's expiry starts its reminders again, a queued reminder for a credential renewed since is not sent, demo-clinic reminders are never sent, and with `REMINDERS_SEND_ENABLED` off nothing leaves the app. The nightly beat entry names a registered task | [apps/compliance/tests/test_reminders.py](apps/compliance/tests/test_reminders.py) | `python` |
 | Celery reads its settings from Django's under the `CELERY_` prefix, and tasks run eagerly under test | [tests/test_celery.py](tests/test_celery.py) | `python` |
 | The Celery worker answers a ping and beat is still running after the browser tests, on the built image | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Worker and beat" step | `image-smoke` |
 | Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
@@ -121,13 +121,13 @@ make check-contract
 cd frontend && npx biome ci . && npx tsc -b && npx vitest run && npm run build && npm run bundle
 ```
 
-With the stack running (`REMINDER_EVERY_SECONDS=60 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build`), `cd frontend && npx playwright test` runs the browser tests against it. `REMINDER_EVERY_SECONDS` runs the reminder job every minute instead of nightly, which the reminder journey waits for, as CI does.
+With the stack running (`REMINDER_EVERY_SECONDS=60 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build`), `cd frontend && EXPECTED_COMMIT=$(git rev-parse HEAD) npx playwright test` runs the browser tests against it. `REMINDER_EVERY_SECONDS` runs the reminder job every minute instead of nightly, which the reminder journey waits for, as CI does.
 
 After an API change, run `make client` and commit the regenerated `schema.json`, `allauth-schema.json`, `frontend/src/api/gen` and `frontend/src/api/allauth`.
 
 ## If it does not start
 
-- **Port 8000, 5432, 8025 or 1025 is in use.** Stop the other process. For the database, set `POSTGRES_PORT` in `.env` and change the port in `DATABASE_URL` to match.
+- **Port 8000, 5432, 6379, 8025 or 1025 is in use.** Stop the other process. For the database, set `POSTGRES_PORT` in `.env` and change the port in `DATABASE_URL` to match. For Valkey, set `VALKEY_PORT` and change the port in `CELERY_BROKER_URL`. Compose publishes Postgres and Valkey on 127.0.0.1 only.
 - **A stale database volume.** `docker compose down -v` deletes the volume and its data, and the next start migrates a fresh database.
 - **`init` failed.** `web` waits for it and does not start. `docker compose logs init` shows the migration error.
 
