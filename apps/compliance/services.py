@@ -196,3 +196,11 @@ def credential_renew(
         },
     )
     return renewal
+
+
+def reminders_enqueue_due(*, today: dt.date) -> int:
+    return 0
+
+
+def reminder_send(*, reminder_log_id: int) -> None:
+    return None

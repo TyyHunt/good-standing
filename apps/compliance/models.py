@@ -104,3 +104,19 @@ class Credential(models.Model):
                     )
                 }
             )
+
+
+class ReminderLog(models.Model):
+    class Threshold(models.IntegerChoices):
+        THIRTY_DAYS = 30
+        SEVEN_DAYS = 7
+
+    credential = models.ForeignKey(
+        Credential, on_delete=models.CASCADE, related_name="reminders"
+    )
+    threshold_days = models.PositiveSmallIntegerField(choices=Threshold.choices)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    suppressed = models.BooleanField(default=False)
+
+    def __str__(self) -> str:
+        return f"{self.credential} at {self.threshold_days} days"
