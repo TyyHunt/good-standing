@@ -118,5 +118,17 @@ class ReminderLog(models.Model):
     sent_at = models.DateTimeField(null=True, blank=True)
     suppressed = models.BooleanField(default=False)
 
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                fields=("credential", "threshold_days"),
+                name="reminder_log_once_per_threshold",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(threshold_days__in=(30, 7)),
+                name="reminder_log_threshold_30_or_7",
+            ),
+        )
+
     def __str__(self) -> str:
         return f"{self.credential} at {self.threshold_days} days"
