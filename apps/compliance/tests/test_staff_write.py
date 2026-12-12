@@ -158,3 +158,22 @@ def test_staff_create_stays_within_ten_queries(
         )
 
     assert response.status_code == 201
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "name", ["Ana\nDiaz", "Ana\rDiaz", "Ana\x0bDiaz", "Ana\x85Diaz", "Ana\u2028Diaz"]
+)
+def test_a_line_break_in_a_name_is_refused(client: Client, name: str) -> None:
+    membership = MembershipFactory.create()
+    client.force_login(membership.user)
+
+    response = client.post(
+        staff_url(membership.organization_id),
+        {**ANA, "full_name": name},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 422
+    assert [error["param"] for error in response.json()["errors"]] == ["full_name"]
+    assert not StaffMember.objects.exists()
