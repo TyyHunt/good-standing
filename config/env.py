@@ -16,6 +16,7 @@ class Env(BaseSettings):
     signup_open: bool = False
     demo_enabled: bool = False
     reminders_send_enabled: bool = False
+    reminder_every_seconds: int = 0
     rate_limits: dict[str, str] = {}
     email_host: str = "localhost"
     email_port: int = 25

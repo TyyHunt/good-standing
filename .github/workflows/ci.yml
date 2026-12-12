@@ -119,6 +119,7 @@ jobs:
     timeout-minutes: 20
     env:
       COMMIT_SHA: ${{ github.sha }}
+      REMINDER_EVERY_SECONDS: 60
     steps:
       - name: Start the clock
         run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"

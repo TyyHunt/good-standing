@@ -77,13 +77,14 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 | A viewer sees no write control on the dashboard or the staff list and is told the clinic is read-only, a form opened by its address says only an admin can, and a hand-made POST from the viewer's session still gets 403. An admin sees every control, and axe finds no violations | [frontend/e2e/roles.spec.ts](frontend/e2e/roles.spec.ts) | `image-smoke` |
 | "View the demo" on the built image opens the seeded demo clinic's dashboard, read-only, by keyboard, and axe finds no violations on the landing page. A refused or unreachable demo visit says why and stays on the page, and logging in or signing up after a demo visit ends the demo session | [frontend/e2e/demo.spec.ts](frontend/e2e/demo.spec.ts) | `image-smoke` |
 | A clinic's activity page is reached by keyboard and shows who made each change. Offline keeps the loaded rows and says so, no activity and an unreachable server each have a designed state, and axe finds no violations | [frontend/e2e/activity.spec.ts](frontend/e2e/activity.spec.ts) | `image-smoke` |
+| On the built image, a new user signs up, creates a clinic, adds a staff member and a credential that expires in 20 days, and the reminder reaches their inbox in Mailpit through the worker, with the schedule at 60 seconds; one more tick adds no second message | [frontend/e2e/reminders.spec.ts](frontend/e2e/reminders.spec.ts) | `image-smoke` |
 | Unknown paths and an unreachable server each have their own page, and trying again moves focus to the page that loads | [frontend/e2e/routes.spec.ts](frontend/e2e/routes.spec.ts) | `image-smoke` |
 | Login redirects stay on this site | [frontend/src/safeRedirect.test.ts](frontend/src/safeRedirect.test.ts), [frontend/e2e/login.spec.ts](frontend/e2e/login.spec.ts) | `frontend`, `image-smoke` |
 | The server log holds no errors and no verification or reset key | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Server log" step | `image-smoke` |
 | The typed client matches the server's schema and allauth's, with no hand-written response types | [Makefile](Makefile), `make check-contract` | `frontend` |
 | Entry JavaScript stays at or under 200 kB gzip and CSS at or under 30 kB | [frontend/scripts/check-bundle.ts](frontend/scripts/check-bundle.ts) | `frontend` |
 
-Measured numbers are in [BASELINE.md](BASELINE.md), and every pinned version is in [docs/VERSIONS.md](docs/VERSIONS.md).
+Measured numbers are in [BASELINE.md](BASELINE.md), every pinned version is in [docs/VERSIONS.md](docs/VERSIONS.md), and what to do when something goes wrong is in [docs/RUNBOOK.md](docs/RUNBOOK.md).
 
 ## What no host leaves unproven
 
@@ -120,7 +121,7 @@ make check-contract
 cd frontend && npx biome ci . && npx tsc -b && npx vitest run && npm run build && npm run bundle
 ```
 
-With the stack running (`docker compose up --build`), `cd frontend && npx playwright test` runs the browser tests against it.
+With the stack running (`REMINDER_EVERY_SECONDS=60 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build`), `cd frontend && npx playwright test` runs the browser tests against it. `REMINDER_EVERY_SECONDS` runs the reminder job every minute instead of nightly, which the reminder journey waits for, as CI does.
 
 After an API change, run `make client` and commit the regenerated `schema.json`, `allauth-schema.json`, `frontend/src/api/gen` and `frontend/src/api/allauth`.
 

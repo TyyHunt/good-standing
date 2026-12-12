@@ -31,12 +31,12 @@ Measured on the same Mac with `uv run` against the compose database, timed with 
 
 ## CI
 
-Measured on GitHub's `ubuntu-24.04` runner, run 48882775566, with the demo journey in the smoke tests, every browser test, and the worker and beat running beside `web`.
+Measured on GitHub's `ubuntu-24.04` runner, run 49012504487, with the reminder journey in the smoke tests on a 60-second schedule, every browser test, and the worker and beat running beside `web`.
 
 | Measure | Value | How | Date |
 |---|---|---|---|
-| `image-smoke` wall time | 167 s | The job's last step, including a 10 s wait for the worker's ping replies | 2026-12-11 |
-| Stack cold start in CI | 18 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-11 |
+| `image-smoke` wall time | 263 s | The job's last step; the smoke tests took 1.8 minutes, most of it the reminder journey's wait for a tick and one more | 2026-12-12 |
+| Stack cold start in CI | 20 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-12 |
 
 `playwright install --with-deps` fetches system packages from Ubuntu's mirror on every run. It took 27 s on run 48112777238, and 515 to 1003 s on three runs on 2026-12-08 when the mirror served 46 kB/s.
 
