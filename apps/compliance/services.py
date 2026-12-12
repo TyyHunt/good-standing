@@ -144,6 +144,8 @@ def credential_update(
     credential.expires_on = expires_on
     credential.full_clean(exclude=FETCHED, validate_constraints=False)
     credential.save(update_fields=["identifier", "issued_on", "expires_on"])
+    if expires_on != before["expires_on"]:
+        credential.reminders.all().delete()
     audit_record(
         actor=actor,
         organization=organization,
@@ -254,7 +256,12 @@ def reminder_send(*, reminder_log_id: int) -> None:
             .select_related(
                 "credential__staff_member__organization", "credential__credential_type"
             )
-            .filter(pk=reminder_log_id, sent_at__isnull=True, suppressed=False)
+            .filter(
+                pk=reminder_log_id,
+                sent_at__isnull=True,
+                suppressed=False,
+                credential__superseded_by__isnull=True,
+            )
             .first()
         )
         if log is None:
