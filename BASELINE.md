@@ -17,7 +17,7 @@ Measured on an Apple Silicon Mac with Docker Engine 29.5.2 under Colima, base im
 |---|---|---|---|
 | Cold build | 53 s | `docker compose build --no-cache web` | 2026-11-24 |
 | Image size | 138 MB | `docker image inspect good-standing:local` | 2026-12-11 |
-| Stack start to healthy | 7 s | `docker compose up -d --wait` with the database already running | 2026-11-24 |
+| Stack start to healthy | 9 s | `docker compose up -d --wait` with the database already running, now with Valkey, the worker and beat | 2026-12-11 |
 
 ## Data, local
 
@@ -31,14 +31,14 @@ Measured on the same Mac with `uv run` against the compose database, timed with 
 
 ## CI
 
-Measured on GitHub's `ubuntu-24.04` runner, run 48112777238, with the sign-up journey in the smoke tests.
+Measured on GitHub's `ubuntu-24.04` runner, run 48882775566, with the demo journey in the smoke tests, every browser test, and the worker and beat running beside `web`.
 
 | Measure | Value | How | Date |
 |---|---|---|---|
-| `image-smoke` wall time | 91 s | The job's last step | 2026-12-08 |
-| Stack cold start in CI | 19 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-08 |
+| `image-smoke` wall time | 167 s | The job's last step, including a 10 s wait for the worker's ping replies | 2026-12-11 |
+| Stack cold start in CI | 18 s | `docker compose up --wait` after the build, with a fresh database | 2026-12-11 |
 
-`playwright install --with-deps` fetches system packages from Ubuntu's mirror on every run. It took 27 s here, and 515 to 1003 s on three runs the same day when the mirror served 46 kB/s.
+`playwright install --with-deps` fetches system packages from Ubuntu's mirror on every run. It took 27 s on run 48112777238, and 515 to 1003 s on three runs on 2026-12-08 when the mirror served 46 kB/s.
 
 ## Page timings, local image
 

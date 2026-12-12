@@ -14,6 +14,7 @@ x-app: &app
     CSRF_COOKIE_SECURE: "false"
     EMAIL_HOST: mailpit
     EMAIL_PORT: "1025"
+    CELERY_BROKER_URL: redis://valkey:6379/0
     SIGNUP_OPEN: "true"
     DEMO_ENABLED: "true"
     RATE_LIMITS: '{"signup": "1000/m/ip", "login": "1000/m/ip", "login_failed": "5/5m/key", "reset_password": "5/m/key"}'
@@ -31,6 +32,16 @@ services:
       - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d good_standing"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 2s
       timeout: 5s
       retries: 30
@@ -68,6 +79,32 @@ services:
       timeout: 5s
       retries: 30
       start_period: 5s
+
+  worker:
+    <<: *app
+    command: ["celery", "--app", "config", "worker", "--loglevel", "INFO"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
+
+  beat:
+    <<: *app
+    command:
+      - celery
+      - --app
+      - config
+      - beat
+      - --loglevel
+      - INFO
+      - --schedule
+      - /tmp/celerybeat-schedule
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      valkey:
+        condition: service_healthy
 
 volumes:
   db-data:

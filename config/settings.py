@@ -178,3 +178,5 @@ MAILERS = {
         "OPTIONS": {"host": env.email_host, "port": env.email_port},
     },
 }
+
+CELERY_BROKER_URL = env.celery_broker_url

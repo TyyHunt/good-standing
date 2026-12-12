@@ -16,6 +16,8 @@ cd good-standing
 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
 ```
 
+Compose runs the web app, a Celery worker and Celery beat on the one image, beside Postgres, Valkey and Mailpit.
+
 Open http://localhost:8000 and choose **View the demo** to look around a sample clinic with synthetic staff, read-only. The page also shows the commit the image was built from and whether the database answered. To make your own clinic, sign up there: the verification link lands in Mailpit at http://localhost:8025, and once you are in, the dashboard offers to set up your clinic. To change things in the demo clinic, run `docker compose exec web python manage.py seed_demo --admin-email <your email>`, which makes your account its admin. The demo then shows your email and your changes on its activity page to anyone who opens it, and every start of the stack restores the clinic's synthetic rows.
 
 ## Screens
@@ -46,6 +48,8 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, one successor per credential and never itself, and one demo clinic. A renewal never blocks deleting its staff member or clinic | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
 | The reference data, the demo clinic and its read-only viewer come from `seed_reference` and `seed_demo`, which Compose's `init` runs at every start, and a second run of either changes no row count, even after a name or email is edited to another letter case or a demo credential is renewed under the same identifier | [apps/compliance/tests/test_seeds.py](apps/compliance/tests/test_seeds.py) | `python` |
+| Celery reads its settings from Django's under the `CELERY_` prefix, and tasks run eagerly under test | [tests/test_celery.py](tests/test_celery.py) | `python` |
+| The Celery worker answers a ping and beat is still running after the browser tests, on the built image | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Worker and beat" step | `image-smoke` |
 | Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
 | A user of one clinic gets 404 for another clinic's staff, and the staff list stays within 6 queries at 1 row and at 200, with any lazy load raising under test | [apps/compliance/tests/test_staff_api.py](apps/compliance/tests/test_staff_api.py) | `python` |
 | A credential's status is computed from its expiry date when it is read: expired before today, expiring from today to 30 days on, valid after that. Superseded credentials and other clinics' rows are left out, the counts cover every status, another clinic is a 404, and the list stays within 6 queries at 1 row and at 200 | [apps/compliance/tests/test_credentials_api.py](apps/compliance/tests/test_credentials_api.py) | `python` |
@@ -90,7 +94,7 @@ Postgres runs in compose. Django and Vite run on your machine with Python 3.14 t
 
 ```sh
 cp .env.example .env
-docker compose up -d db mailpit
+docker compose up -d db valkey mailpit
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createcachetable
