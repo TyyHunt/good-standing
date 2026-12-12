@@ -1,4 +1,5 @@
 import datetime as dt
+import time
 from smtplib import SMTPException
 from typing import Any
 from unittest import mock
@@ -17,6 +18,7 @@ from apps.compliance.services import (
 )
 from apps.compliance.tasks import send_reminder
 from apps.compliance.tests.factories import CredentialFactory
+from apps.compliance.tests.test_write_review_fixes import in_parallel
 from apps.orgs.models import Membership
 from apps.orgs.tests.factories import MembershipFactory
 from config import settings as production
@@ -336,3 +338,44 @@ def test_a_send_that_times_out_is_retried() -> None:
 
 def test_the_mail_server_has_a_timeout() -> None:
     assert production.MAILERS["default"]["OPTIONS"]["timeout"] == 10
+
+
+def test_another_clinics_admin_gets_no_reminder(
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    admin = admin_of(due_in(20))
+    MembershipFactory.create(role=Membership.Role.ADMIN)
+
+    run(django_capture_on_commit_callbacks)
+
+    assert [message.to for message in mail.outbox] == [[admin]]
+
+
+def test_an_unsent_reminder_is_dropped_once_its_credential_expires(
+    django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks,
+) -> None:
+    admin_of(due_in(0))
+    with django_capture_on_commit_callbacks(execute=False):
+        reminders_enqueue_due(today=TODAY)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        reminders_enqueue_due(today=TODAY + dt.timedelta(days=1))
+
+    assert mail.outbox == []
+
+
+@pytest.mark.django_db(transaction=True)
+def test_two_sends_of_one_reminder_at_once_send_one_email() -> None:
+    credential = due_in(20)
+    admin_of(credential)
+    log = ReminderLog.objects.create(credential=credential, threshold_days=30)
+    real_send = EmailMessage.send
+
+    def slow_send(message: EmailMessage, *args: Any, **kwargs: Any) -> int:
+        time.sleep(0.5)
+        return real_send(message, *args, **kwargs)
+
+    with mock.patch.object(EmailMessage, "send", slow_send):
+        in_parallel(lambda: reminder_send(reminder_log_id=log.pk))
+
+    assert len(mail.outbox) == 1
