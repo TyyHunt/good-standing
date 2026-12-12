@@ -121,6 +121,10 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - Beat sends an interval entry first one full interval after it starts, then every interval: with `REMINDER_EVERY_SECONDS=60`, beat started at 18:44:10.859 and first sent `enqueue-due-reminders` at 18:45:10.940 (2026-12-12, local stack). The smoke journey polls Mailpit for up to 180 seconds for that reason, then waits 75 seconds for one more tick.
 - `REMINDER_EVERY_SECONDS` replaces the nightly `crontab(hour=6, minute=0)` entry with an interval when it is not 0. Compose passes `${REMINDER_EVERY_SECONDS:-0}` through, and `image-smoke` sets it to 60.
 - Mailpit's `GET /api/v1/search?query=to:"<address>"` lists the messages to one address; the journey counts those whose subject is the reminder's.
+- Celery 5.7 acknowledges a task just before it runs unless `task_acks_late` is set (`celery/app/defaults.py`). The app sets `CELERY_TASK_ACKS_LATE` and `CELERY_TASK_REJECT_ON_WORKER_LOST`, so a worker killed mid-send hands the task back; the send is idempotent, so a redelivery is safe.
+- Django 6.1's SMTP backend takes `timeout` among its options; without it `smtplib` waits for ever. `MAILERS` sets 10 seconds. `smtplib.SMTPException`, `ConnectionError`, `TimeoutError` and `socket.gaierror` are all `OSError`s, so the send task retries on `OSError`, with `retry_backoff=60` and `max_retries=5`: Celery's full jitter waits a random time up to 60, 120, 240, 480 and 600 seconds (`retry_backoff_max`).
+- `Text` in `config/schemas.py` refuses control characters and the Unicode line and paragraph separators. A line break in a staff name made Python's email policy refuse the reminder's Subject header on every send.
+- Compose publishes Postgres and Valkey on 127.0.0.1 only; Valkey has no password and anyone who can reach it can stop the worker. `VALKEY_PORT` moves its host port as `POSTGRES_PORT` does.
 
 ## GitHub
 

@@ -1,5 +1,3 @@
-from smtplib import SMTPException
-
 from celery import shared_task
 from django.utils import timezone
 
@@ -11,6 +9,6 @@ def enqueue_due_reminders() -> int:
     return services.reminders_enqueue_due(today=timezone.localdate())
 
 
-@shared_task(autoretry_for=(SMTPException, ConnectionError), retry_backoff=True)
+@shared_task(autoretry_for=(OSError,), retry_backoff=60, max_retries=5)
 def send_reminder(reminder_log_id: int) -> None:
     services.reminder_send(reminder_log_id=reminder_log_id)

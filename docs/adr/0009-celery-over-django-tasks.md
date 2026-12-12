@@ -24,4 +24,4 @@ Compose runs three more services: `valkey`, `worker` and `beat`. Celery ships no
 
 ## How a team runs it
 
-The worker and beat deploy with the same image as the web app. One beat per schedule. A task that exhausts its retries writes an error log line, which an alert watches once there is a host. Moving to `django.tasks` means changing the decorator and the enqueue call, not the services.
+The worker and beat deploy with the same image as the web app. One beat per schedule. A task that exhausts its retries writes an error log line, which an alert watches once there is a host. Moving to `django.tasks` means changing the two task decorators and the one `delay` call in `reminders_enqueue_due`; the services' rules stay as they are.
