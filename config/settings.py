@@ -185,6 +185,6 @@ CELERY_BROKER_URL = env.celery_broker_url
 CELERY_BEAT_SCHEDULE = {
     "enqueue-due-reminders": {
         "task": "apps.compliance.tasks.enqueue_due_reminders",
-        "schedule": crontab(hour=6, minute=0),
+        "schedule": env.reminder_every_seconds or crontab(hour=6, minute=0),
     },
 }
