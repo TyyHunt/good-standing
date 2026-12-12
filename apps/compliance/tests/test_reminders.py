@@ -142,6 +142,17 @@ def test_an_emptied_broker_loses_nothing(
     assert len(mail.outbox) == 1
 
 
+def test_sending_one_reminder_twice_sends_one_email() -> None:
+    admin_of(due_in(20))
+    reminders_enqueue_due(today=TODAY)
+    log = ReminderLog.objects.get()
+
+    send_reminder.apply(args=[log.pk])
+    send_reminder.apply(args=[log.pk])
+
+    assert len(mail.outbox) == 1
+
+
 def test_a_failed_send_retries_then_succeeds() -> None:
     admin_of(due_in(20))
     reminders_enqueue_due(today=TODAY)

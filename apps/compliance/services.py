@@ -213,10 +213,6 @@ def nearest_threshold(days: int) -> int:
 def reminders_enqueue_due(*, today: dt.date) -> int:
     if not settings.REMINDERS_SEND_ENABLED:
         return 0
-    current = {
-        "credential__superseded_by__isnull": True,
-        "credential__expires_on__gte": today,
-    }
     with transaction.atomic():
         due = Credential.objects.filter(
             superseded_by__isnull=True,
@@ -238,7 +234,10 @@ def reminders_enqueue_due(*, today: dt.date) -> int:
         )
         unsent = list(
             ReminderLog.objects.filter(
-                sent_at__isnull=True, suppressed=False, **current
+                sent_at__isnull=True,
+                suppressed=False,
+                credential__superseded_by__isnull=True,
+                credential__expires_on__gte=today,
             ).values_list("pk", flat=True)
         )
         for reminder_log_id in unsent:
