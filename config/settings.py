@@ -1,6 +1,7 @@
 from pathlib import Path
 from urllib.parse import unquote
 
+from celery.schedules import crontab
 from django.utils.csp import CSP
 
 from config.env import env
@@ -13,6 +14,7 @@ ALLOWED_HOSTS = env.allowed_hosts
 COMMIT_SHA = env.commit_sha
 SIGNUP_OPEN = env.signup_open
 DEMO_ENABLED = env.demo_enabled
+REMINDERS_SEND_ENABLED = env.reminders_send_enabled
 
 SECURE_SSL_REDIRECT = env.secure_ssl_redirect
 SESSION_COOKIE_SECURE = env.session_cookie_secure
@@ -180,3 +182,9 @@ MAILERS = {
 }
 
 CELERY_BROKER_URL = env.celery_broker_url
+CELERY_BEAT_SCHEDULE = {
+    "enqueue-due-reminders": {
+        "task": "apps.compliance.tasks.enqueue_due_reminders",
+        "schedule": crontab(hour=6, minute=0),
+    },
+}

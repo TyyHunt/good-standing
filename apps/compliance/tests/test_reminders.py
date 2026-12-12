@@ -156,9 +156,10 @@ def test_a_failed_send_retries_then_succeeds() -> None:
         return real_send(message, *args, **kwargs)
 
     with mock.patch.object(EmailMessage, "send", fail_once):
-        send_reminder.apply(args=[log.pk])
+        result = send_reminder.apply(args=[log.pk], throw=False)
 
     log.refresh_from_db()
+    assert result.successful()
     assert len(attempts) == 2
     assert len(mail.outbox) == 1
     assert log.sent_at is not None
