@@ -1,20 +1,28 @@
 import datetime as dt
+from functools import partial
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.mail import EmailMessage
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from apps.audit.services import audit_record
+from apps.compliance import tasks
 from apps.compliance.models import (
     DUPLICATE_EMAIL,
     Credential,
     CredentialType,
+    ReminderLog,
     StaffMember,
 )
+from apps.orgs.models import Membership
 from apps.orgs.permissions import managed_clinic
 from apps.users.models import User
 
 ALREADY_RENEWED = "This credential has already been renewed."
+THRESHOLDS = (ReminderLog.Threshold.SEVEN_DAYS, ReminderLog.Threshold.THIRTY_DAYS)
 FETCHED = ["staff_member", "credential_type", "supersedes"]
 
 
@@ -196,3 +204,77 @@ def credential_renew(
         },
     )
     return renewal
+
+
+def nearest_threshold(days: int) -> int:
+    return next(threshold for threshold in THRESHOLDS if days <= threshold)
+
+
+def reminders_enqueue_due(*, today: dt.date) -> int:
+    if not settings.REMINDERS_SEND_ENABLED:
+        return 0
+    with transaction.atomic():
+        due = Credential.objects.filter(
+            superseded_by__isnull=True,
+            expires_on__gte=today,
+            expires_on__lte=today + dt.timedelta(days=max(THRESHOLDS)),
+        ).select_related("staff_member__organization")
+        ReminderLog.objects.bulk_create(
+            [
+                ReminderLog(
+                    credential=credential,
+                    threshold_days=nearest_threshold(
+                        (credential.expires_on - today).days
+                    ),
+                    suppressed=credential.staff_member.organization.is_demo,
+                )
+                for credential in due
+            ],
+            ignore_conflicts=True,
+        )
+        unsent = list(
+            ReminderLog.objects.filter(
+                sent_at__isnull=True,
+                suppressed=False,
+                credential__superseded_by__isnull=True,
+                credential__expires_on__gte=today,
+            ).values_list("pk", flat=True)
+        )
+        for reminder_log_id in unsent:
+            transaction.on_commit(partial(tasks.send_reminder.delay, reminder_log_id))
+    return len(unsent)
+
+
+def reminder_send(*, reminder_log_id: int) -> None:
+    if not settings.REMINDERS_SEND_ENABLED:
+        return
+    with transaction.atomic():
+        log = (
+            ReminderLog.objects.select_for_update(of=("self",))
+            .select_related(
+                "credential__staff_member__organization", "credential__credential_type"
+            )
+            .filter(pk=reminder_log_id, sent_at__isnull=True, suppressed=False)
+            .first()
+        )
+        if log is None:
+            return
+        credential = log.credential
+        staff_member = credential.staff_member
+        organization = staff_member.organization
+        admins = Membership.objects.filter(
+            organization=organization, role=Membership.Role.ADMIN
+        ).values_list("user__email", flat=True)
+        name = credential.credential_type.name
+        if credential.identifier:
+            name = f"{name} ({credential.identifier})"
+        EmailMessage(
+            subject=f"{staff_member.full_name}'s {credential.credential_type.name} "
+            f"expires on {credential.expires_on.isoformat()}",
+            body=f"{staff_member.full_name}'s {name} at {organization.name} expires "
+            f"on {credential.expires_on.isoformat()}.\n\n"
+            "Renew it in Good Standing before then.\n",
+            to=sorted(admins),
+        ).send()
+        log.sent_at = timezone.now()
+        log.save(update_fields=["sent_at"])

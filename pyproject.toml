@@ -60,7 +60,7 @@ module = ["allauth.*", "celery.*"]
 follow_untyped_imports = true
 
 [[tool.mypy.overrides]]
-module = ["config.celery", "tests.test_celery"]
+module = ["apps.compliance.tasks", "config.celery", "tests.test_celery"]
 disallow_untyped_calls = false
 disallow_untyped_decorators = false
 

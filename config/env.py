@@ -15,6 +15,7 @@ class Env(BaseSettings):
     commit_sha: str = "unknown"
     signup_open: bool = False
     demo_enabled: bool = False
+    reminders_send_enabled: bool = False
     rate_limits: dict[str, str] = {}
     email_host: str = "localhost"
     email_port: int = 25

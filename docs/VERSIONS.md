@@ -114,6 +114,10 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - For day-to-day work, `docker compose up -d db valkey mailpit` starts the services beside `runserver` and `npm run dev`. `POSTGRES_PORT` moves Postgres's host port when 5432 is taken.
 - `worker` and `beat` run the web image with a `celery --app config` command and wait for `init` and a healthy `valkey`. Beat keeps its schedule in `/tmp/celerybeat-schedule`: the image's `app` user cannot write to `/app`, and Celery's periodic-tasks guide says only one beat may run for a schedule. `docker compose up --wait` returned 0 while a worker that exited a second later was still starting, so `image-smoke` pings the worker and checks beat after the browser tests.
 - `config/celery.py` follows Celery 5.7's "First steps with Django": `config_from_object("django.conf:settings", namespace="CELERY")` and `autodiscover_tasks()`, with `config/__init__.py` importing the app so `@shared_task` binds to it. The test settings set `CELERY_TASK_ALWAYS_EAGER` and `CELERY_TASK_EAGER_PROPAGATES`.
+- Django 6.1.4 ships two `django.tasks` backends, `ImmediateBackend` and `DummyBackend` (`django/tasks/backends/`); neither runs tasks in a worker, so jobs run on Celery (record 0009).
+- pytest-django 4.14.0's `django_capture_on_commit_callbacks` fixture returns `TestCase.captureOnCommitCallbacks`; with `execute=True` it runs the captured callbacks, so a test sees what a committed request would enqueue.
+- In eager mode Celery's `apply()` reruns a task that raised `Retry`, but only when `throw=False`: with `task_eager_propagates` on, the tracer re-raises the `Retry` first. The retry test calls `send_reminder.apply(..., throw=False)`.
+- Django 6.1 marks `send_mail`'s API as frozen and points new code to `EmailMessage`; the reminder uses `EmailMessage(...).send()`. `smtplib.SMTPException` is a subclass of `OSError`, and the send task retries on it and on `ConnectionError`.
 
 ## GitHub
 

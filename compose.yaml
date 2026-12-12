@@ -17,6 +17,7 @@ x-app: &app
     CELERY_BROKER_URL: redis://valkey:6379/0
     SIGNUP_OPEN: "true"
     DEMO_ENABLED: "true"
+    REMINDERS_SEND_ENABLED: "true"
     RATE_LIMITS: '{"signup": "1000/m/ip", "login": "1000/m/ip", "login_failed": "5/5m/key", "reset_password": "5/m/key"}'
 
 services:

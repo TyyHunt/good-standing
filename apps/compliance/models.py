@@ -104,3 +104,31 @@ class Credential(models.Model):
                     )
                 }
             )
+
+
+class ReminderLog(models.Model):
+    class Threshold(models.IntegerChoices):
+        THIRTY_DAYS = 30
+        SEVEN_DAYS = 7
+
+    credential = models.ForeignKey(
+        Credential, on_delete=models.CASCADE, related_name="reminders"
+    )
+    threshold_days = models.PositiveSmallIntegerField(choices=Threshold.choices)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    suppressed = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(
+                fields=("credential", "threshold_days"),
+                name="reminder_log_once_per_threshold",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(threshold_days__in=(30, 7)),
+                name="reminder_log_threshold_30_or_7",
+            ),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.credential} at {self.threshold_days} days"

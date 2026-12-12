@@ -16,7 +16,7 @@ cd good-standing
 COMMIT_SHA=$(git rev-parse HEAD) docker compose up --build
 ```
 
-Compose runs the web app, a Celery worker and Celery beat on the one image, beside Postgres, Valkey and Mailpit.
+Compose runs the web app, a Celery worker and Celery beat on the one image, beside Postgres, Valkey and Mailpit. Each night at 06:00 UTC, beat has the worker email each clinic's admins about credentials that expire within 30 days, and again within 7; in Compose the mail lands in Mailpit.
 
 Open http://localhost:8000 and choose **View the demo** to look around a sample clinic with synthetic staff, read-only. The page also shows the commit the image was built from and whether the database answered. To make your own clinic, sign up there: the verification link lands in Mailpit at http://localhost:8025, and once you are in, the dashboard offers to set up your clinic. To change things in the demo clinic, run `docker compose exec web python manage.py seed_demo --admin-email <your email>`, which makes your account its admin. The demo then shows your email and your changes on its activity page to anyone who opens it, and every start of the stack restores the clinic's synthetic rows.
 
@@ -48,6 +48,7 @@ Written by [frontend/e2e/screens.spec.ts](frontend/e2e/screens.spec.ts) against 
 | Accounts use the custom user model from the first migration, with one account per email address in any letter case, stored in lower case | [apps/users/tests/test_user.py](apps/users/tests/test_user.py) | `python` |
 | Each clinic's data rules are database constraints: one membership per user and clinic, a role of admin or viewer, one staff email per clinic, one credential type per name, expiry after issue, one successor per credential and never itself, and one demo clinic. A renewal never blocks deleting its staff member or clinic | [apps/orgs/tests/test_models.py](apps/orgs/tests/test_models.py), [apps/compliance/tests/test_models.py](apps/compliance/tests/test_models.py) | `python` |
 | The reference data, the demo clinic and its read-only viewer come from `seed_reference` and `seed_demo`, which Compose's `init` runs at every start, and a second run of either changes no row count, even after a name or email is edited to another letter case or a demo credential is renewed under the same identifier | [apps/compliance/tests/test_seeds.py](apps/compliance/tests/test_seeds.py) | `python` |
+| Reminders go to a clinic's admins at 30 and 7 days before a credential expires, once per credential and threshold: two runs for one date or a task run twice send one email, a unique constraint backs it, a rolled-back transaction enqueues nothing, an emptied broker loses nothing, a failed send retries, demo-clinic reminders are never sent, and with `REMINDERS_SEND_ENABLED` off nothing leaves the app. The nightly beat entry names a registered task | [apps/compliance/tests/test_reminders.py](apps/compliance/tests/test_reminders.py) | `python` |
 | Celery reads its settings from Django's under the `CELERY_` prefix, and tasks run eagerly under test | [tests/test_celery.py](tests/test_celery.py) | `python` |
 | The Celery worker answers a ping and beat is still running after the browser tests, on the built image | [.github/workflows/ci.yml](.github/workflows/ci.yml), the "Worker and beat" step | `image-smoke` |
 | Clinics, memberships, staff, credential types and credentials are listed in the Django admin | [tests/test_admin.py](tests/test_admin.py) | `python` |
@@ -139,3 +140,5 @@ After an API change, run `make client` and commit the regenerated `schema.json`,
 - [0006. One database, the clinic key on the staff member](docs/adr/0006-one-database-clinic-key-on-staff.md)
 - [0007. Renewal adds a row](docs/adr/0007-renewal-adds-a-row.md)
 - [0008. Permissions as functions](docs/adr/0008-permissions-as-functions.md)
+- [0009. Celery over django.tasks](docs/adr/0009-celery-over-django-tasks.md)
+- [0010. Idempotent reminders](docs/adr/0010-idempotent-reminders.md)
