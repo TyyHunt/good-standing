@@ -118,6 +118,9 @@ TypeScript 7 support: `tsc -b` checks the app, the configs and the scripts. Biom
 - pytest-django 4.14.0's `django_capture_on_commit_callbacks` fixture returns `TestCase.captureOnCommitCallbacks`; with `execute=True` it runs the captured callbacks, so a test sees what a committed request would enqueue.
 - In eager mode Celery's `apply()` reruns a task that raised `Retry`, but only when `throw=False`: with `task_eager_propagates` on, the tracer re-raises the `Retry` first. The retry test calls `send_reminder.apply(..., throw=False)`.
 - Django 6.1 marks `send_mail`'s API as frozen and points new code to `EmailMessage`; the reminder uses `EmailMessage(...).send()`. `smtplib.SMTPException` is a subclass of `OSError`, and the send task retries on it and on `ConnectionError`.
+- Beat sends an interval entry first one full interval after it starts, then every interval: with `REMINDER_EVERY_SECONDS=60`, beat started at 18:44:10.859 and first sent `enqueue-due-reminders` at 18:45:10.940 (2026-12-12, local stack). The smoke journey polls Mailpit for up to 180 seconds for that reason, then waits 75 seconds for one more tick.
+- `REMINDER_EVERY_SECONDS` replaces the nightly `crontab(hour=6, minute=0)` entry with an interval when it is not 0. Compose passes `${REMINDER_EVERY_SECONDS:-0}` through, and `image-smoke` sets it to 60.
+- Mailpit's `GET /api/v1/search?query=to:"<address>"` lists the messages to one address; the journey counts those whose subject is the reminder's.
 
 ## GitHub
 
